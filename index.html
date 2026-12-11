@@ -64,7 +64,7 @@ footer{padding:25px 0;color:#6f849d;font-size:12px;text-align:center}a{color:#69
 </div>
 <script>
 const $ = id => document.getElementById(id);
-const state = { matches: [], available: {football:false,hockey:false,basketball:false} };
+const state = { matches: [], available: {football:false,hockey:false,basketball:false}, footballPartial:false };
 const season = new Date().getFullYear();
 const dateKey = d => {
   const x = new Date(d);
@@ -120,7 +120,7 @@ function render(){
 }
 function setSource(s, ok, detail=''){
   const names={football:'footballSource',hockey:'hockeySource',basketball:'basketballSource'};
-  $(names[s]).textContent = ok ? 'Данные получены' : ('Нет доступа'+(detail?' · '+detail:''));
+  $(names[s]).textContent = ok ? (s==='football' && state.footballPartial ? 'Часть лиг недоступна' : 'Данные получены') : ('Нет доступа'+(detail?' · '+detail:''));
   $(names[s]).style.color = ok ? 'var(--green)' : 'var(--red)';
   state.available[s]=ok;
 }
@@ -134,7 +134,8 @@ async function fetchJson(url, options={}){
   } finally {clearTimeout(timer);}
 }
 async function loadFootball(){
-  // ESPN открытый scoreboard: отдельные соревнования Англии, Испании и Германии.
+  // ESPN больше не принимает диапазоны дат YYYYMMDD-YYYYMMDD.
+  // Запрашиваем календарные годы отдельно и оставляем матчи текущего сезона.
   const leagues=[
     {code:'eng.1',name:'Английская Премьер-лига'},
     {code:'esp.1',name:'Испанская Ла Лига'},
@@ -142,10 +143,29 @@ async function loadFootball(){
   ];
   const now=new Date();
   const startYear=now.getMonth()>=6?now.getFullYear():now.getFullYear()-1;
-  const from=`${startYear}0701`, to=`${startYear+1}0630`;
-  const results=await Promise.all(leagues.map(async league=>{
-    const data=await fetchJson(`https://site.api.espn.com/apis/site/v2/sports/soccer/${league.code}/scoreboard?limit=100&dates=${from}-${to}`);
-    return (data.events||[]).map(e=>{
+  const seasonStart=new Date(Date.UTC(startYear,6,1));
+  const seasonEnd=new Date(Date.UTC(startYear+1,6,1));
+  const years=[String(startYear),String(startYear+1)];
+  const leagueResults=await Promise.all(leagues.map(async league=>{
+    try{
+      const yearResults=await Promise.all(years.map(year=>
+        fetchJson(`https://site.api.espn.com/apis/site/v2/sports/soccer/${league.code}/scoreboard?limit=500&dates=${year}`)
+      ));
+      const unique=new Map();
+      yearResults.flatMap(data=>data.events||[]).forEach(e=>{if(e.id)unique.set(e.id,e);});
+      const events=[...unique.values()].filter(e=>{
+        const d=new Date(e.date);
+        return Number.isFinite(d.getTime()) && d>=seasonStart && d<seasonEnd;
+      });
+      return {league,events,error:null};
+    }catch(error){return {league,events:[],error};}
+  }));
+  const successful=leagueResults.filter(x=>!x.error);
+  state.footballPartial=successful.length>0 && successful.length<leagues.length;
+  if(!successful.length) throw leagueResults[0]?.error||new Error('Нет данных ESPN');
+  const rows=[];
+  for(const result of successful){
+    for(const e of result.events){
       const comp=e.competitions?.[0], teams=comp?.competitors||[];
       const h=teams.find(t=>t.homeAway==='home')||teams[0]||{};
       const a=teams.find(t=>t.homeAway==='away')||teams[1]||{};
@@ -153,14 +173,14 @@ async function loadFootball(){
       const finished=!!type.completed;
       const live=type.state==='in';
       const logo=t=>t.team?.logo||t.team?.logos?.[0]?.href||'';
-      return {sport:'football',league:league.name,leagueCode:league.code,source:'ESPN',
+      rows.push({sport:'football',league:result.league.name,leagueCode:result.league.code,source:'ESPN',
         home:h.team?.displayName||h.team?.name||'Хозяева',away:a.team?.displayName||a.team?.name||'Гости',
         homeLogo:logo(h),awayLogo:logo(a),date:e.date,
         homeScore:h.score!=null?Number(h.score):null,awayScore:a.score!=null?Number(a.score):null,
-        finished,live,detail:type.shortDetail||type.description||''};
-    });
-  }));
-  return results.flat();
+        finished,live,detail:type.shortDetail||type.description||''});
+    }
+  }
+  return rows;
 }
 async function loadHockey(){
   // NHL API не отдаёт CORS-заголовок; используем публичный посредник. Если он недоступен, показываем ошибку.

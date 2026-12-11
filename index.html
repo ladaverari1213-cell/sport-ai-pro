@@ -268,7 +268,23 @@ async function refresh(){
   $('systemStatus').style.color=state.matches.length?'var(--green)':'var(--yellow)';
   render();btn.disabled=false;btn.textContent='Обновить данные';
 }
-$('sport').addEventListener('change',render);
+const leagueOptions = {
+  all: [
+    ['Футбол', [['eng.1','Английская Премьер-лига'],['esp.1','Испанская Ла Лига'],['ger.1','Немецкая Бундеслига'],['rus.1','Российская Премьер-лига'],['ita.1','Итальянская Серия А'],['fra.1','Французская Лига 1'],['ned.1','Нидерланды — Эредивизи'],['por.1','Португалия — Примейра'],['bel.1','Бельгия — Про-лига'],['tur.1','Турция — Суперлига'],['sco.1','Шотландия — Премьершип'],['uefa.champions','Лига чемпионов УЕФА']]],
+    ['Хоккей', [['NHL','НХЛ'],['KHL','КХЛ']]],
+    ['Баскетбол', [['NBA','НБА']]]
+  ],
+  football: [['Футбол', [['eng.1','Английская Премьер-лига'],['esp.1','Испанская Ла Лига'],['ger.1','Немецкая Бундеслига'],['rus.1','Российская Премьер-лига'],['ita.1','Итальянская Серия А'],['fra.1','Французская Лига 1'],['ned.1','Нидерланды — Эредивизи'],['por.1','Португалия — Примейра'],['bel.1','Бельгия — Про-лига'],['tur.1','Турция — Суперлига'],['sco.1','Шотландия — Премьершип'],['uefa.champions','Лига чемпионов УЕФА']]]],
+  hockey: [['Хоккей', [['NHL','НХЛ'],['KHL','КХЛ']]]],
+  basketball: [['Баскетбол', [['NBA','НБА']]]]
+};
+function updateLeagueOptions(){
+  const select=$('league'), sport=$('sport').value, groups=leagueOptions[sport]||leagueOptions.all;
+  const previous=select.value;
+  select.innerHTML='<option value="all">Все лиги</option>'+groups.map(([label,items])=>'<optgroup label="'+label+'">'+items.map(([value,name])=>'<option value="'+value+'">'+name+'</option>').join('')+'</optgroup>').join('');
+  select.value=(Array.from(select.options).some(o=>o.value===previous)?previous:'all');
+}
+$('sport').addEventListener('change',()=>{updateLeagueOptions();render();});
 $('league').addEventListener('change',render);
 $('period').addEventListener('change',render);
 $('refresh').addEventListener('click',refresh);

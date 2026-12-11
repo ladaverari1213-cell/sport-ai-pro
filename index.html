@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07111f">
+<title>SPORT AI PRO — спортивная аналитика</title>
+<style>
+:root{--bg:#060b14;--panel:#0d1726;--panel2:#101e31;--line:#1d3048;--text:#edf5ff;--muted:#91a5bd;--blue:#36a3ff;--cyan:#32e0d0;--green:#32d69a;--yellow:#ffc857}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#102d50 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 Inter,Arial,sans-serif}
+.wrap{max-width:1180px;margin:auto;padding:22px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,#0879db,#32e0d0);display:grid;place-items:center;font-weight:900;color:#03101e;font-size:20px;box-shadow:0 0 25px #168cdd55}
+h1{font-size:19px;letter-spacing:1px;margin:0}.sub{color:var(--muted);font-size:12px}.status{border:1px solid #24533f;background:#0d2b24;color:#75efbd;border-radius:30px;padding:7px 12px;font-size:12px}
+.hero{padding:34px 0 24px}.eyebrow{color:var(--cyan);font-size:12px;font-weight:700;letter-spacing:2px}.hero h2{font-size:clamp(28px,5vw,46px);line-height:1.08;margin:10px 0}.hero p{color:var(--muted);max-width:650px;margin:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}.stat,.card,.panel{background:linear-gradient(145deg,#101d2e,#0a1422);border:1px solid var(--line);border-radius:16px}.stat{padding:16px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:25px;margin-top:5px}.stat .note{font-size:11px;color:var(--muted)}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:28px 0 14px}.toolbar h3{margin:0;font-size:20px}.filters{display:flex;gap:8px;flex-wrap:wrap}
+select,button{background:#102138;color:var(--text);border:1px solid #29415e;border-radius:10px;padding:10px 13px;font:inherit}
+button{cursor:pointer}button.active{background:#0d4779;border-color:#238fe1}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.card{padding:18px}.matchtop{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;margin-bottom:16px}.live{color:var(--green)}.teams{display:flex;align-items:center;justify-content:space-between;gap:10px}.team{flex:1;text-align:center;font-weight:700}.crest{width:42px;height:42px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;background:#142b45;border:1px solid #31516f;font-size:19px}.vs{color:var(--muted);font-size:12px}
+.pred{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#0a1421;border:1px solid #1d3853;border-radius:12px;padding:13px;margin-top:17px}.pred b{display:block}.pred small{color:var(--muted)}.prob{font-size:24px;color:var(--green);font-weight:800}.tag{font-size:11px;border-radius:30px;padding:5px 9px;background:#12352d;color:#8cf0c5;white-space:nowrap}
+.explain{color:var(--muted);font-size:12px;margin:12px 0 0}.section{display:grid;grid-template-columns:1.3fr .7fr;gap:14px;margin-top:18px}.panel{padding:18px}.panel h3{margin:0 0 12px}.bars{display:grid;gap:13px}.barrow{display:grid;grid-template-columns:110px 1fr 40px;gap:10px;align-items:center;font-size:13px}.bar{height:8px;background:#1a2b40;border-radius:10px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#1689ec,#32e0d0);border-radius:10px}.disclaimer{border:1px solid #59451d;background:#211b0d;color:#e8d39b;border-radius:12px;padding:12px 14px;font-size:12px;margin-top:20px}
+footer{padding:25px 0;color:#6f849d;font-size:12px;text-align:center}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.cards,.section{grid-template-columns:1fr}.wrap{padding:16px}.hero{padding-top:26px}.stat strong{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="brand"><div class="logo">AI</div><div><h1>SPORT AI PRO</h1><div class="sub">УМНАЯ СПОРТИВНАЯ АНАЛИТИКА</div></div></div>
+  <div class="status">● Система готова к настройке</div>
+</header>
+<section class="hero">
+  <div class="eyebrow">АНАЛИТИКА • СТАТИСТИКА • ПРОГНОЗЫ</div>
+  <h2>Спорт. Данные.<br><span style="color:#42b5ff">Интеллект.</span></h2>
+  <p>Платформа для анализа спортивных событий. ИИ оценивает статистику команд и формирует вероятности исходов — без обещаний гарантированного результата.</p>
+</section>
+<section class="stats">
+  <div class="stat"><small>Матчей в анализе</small><strong>—</strong><div class="note">Подключение источника данных</div></div>
+  <div class="stat"><small>Точность модели</small><strong>—</strong><div class="note">Будет рассчитана по истории</div></div>
+  <div class="stat"><small>Прогнозов сегодня</small><strong>—</strong><div class="note">После запуска аналитики</div></div>
+  <div class="stat"><small>Режим</small><strong style="font-size:19px">AI PRO</strong><div class="note">Обучение на результатах</div></div>
+</section>
+<div class="toolbar">
+  <h3>Предстоящие матчи</h3>
+  <div class="filters">
+    <select id="sport" aria-label="Вид спорта"><option>Все виды спорта</option><option>Футбол</option><option>Хоккей</option><option>Баскетбол</option></select>
+    <select id="period" aria-label="Период"><option>Сегодня</option><option>Завтра</option><option>Все матчи</option></select>
+    <button id="refresh">Обновить</button>
+  </div>
+</div>
+<div class="cards" id="matches">
+  <article class="card" data-sport="Футбол"><div class="matchtop"><span>ФУТБОЛ · ДЕМО-ПРИМЕР</span><span>20:00</span></div><div class="teams"><div class="team"><div class="crest">R</div>Команда А</div><div class="vs">VS</div><div class="team"><div class="crest">B</div>Команда Б</div></div><div class="pred"><div><small>Пример расчёта</small><b>Победа команды А</b></div><div class="prob">62%</div></div><p class="explain">Вероятность условная. Реальный анализ появится после подключения спортивного API и модели.</p></article>
+  <article class="card" data-sport="Хоккей"><div class="matchtop"><span>ХОККЕЙ · ДЕМО-ПРИМЕР</span><span>19:30</span></div><div class="teams"><div class="team"><div class="crest">❄</div>Команда В</div><div class="vs">VS</div><div class="team"><div class="crest">⚡</div>Команда Г</div></div><div class="pred"><div><small>Пример расчёта</small><b>Тотал больше 4,5</b></div><div class="prob">57%</div></div><p class="explain">Вероятность условная. Это демонстрационная карточка, не рекомендация для ставки.</p></article>
+  <article class="card" data-sport="Баскетбол"><div class="matchtop"><span>БАСКЕТБОЛ · ДЕМО-ПРИМЕР</span><span>21:00</span></div><div class="teams"><div class="team"><div class="crest">🏀</div>Команда Д</div><div class="vs">VS</div><div class="team"><div class="crest">★</div>Команда Е</div></div><div class="pred"><div><small>Пример расчёта</small><b>Победа команды Д</b></div><div class="prob">55%</div></div><p class="explain">Вероятность условная. Модель должна учитывать составы, форму и другие факторы.</p></article>
+  <article class="card"><div class="matchtop"><span>AI MONITORING</span><span class="live">● ОЖИДАНИЕ ДАННЫХ</span></div><h3 style="margin:8px 0">Автоматический отбор матчей</h3><p class="explain">После подключения источников система сможет искать события, рассчитывать вероятности и сохранять прогнозы для последующей проверки.</p><div class="pred"><div><small>Следующий этап</small><b>Подключить спортивные данные</b></div><span class="tag">В разработке</span></div></article>
+</div>
+<div class="section">
+  <div class="panel"><h3>Что анализирует ИИ</h3><div class="bars">
+    <div class="barrow"><span>Форма команд</span><div class="bar"><i style="width:90%"></i></div><b>✓</b></div>
+    <div class="barrow"><span>Личные встречи</span><div class="bar"><i style="width:78%"></i></div><b>✓</b></div>
+    <div class="barrow"><span>Состав и травмы</span><div class="bar"><i style="width:65%"></i></div><b>API</b></div>
+    <div class="barrow"><span>Дом / выезд</span><div class="bar"><i style="width:84%"></i></div><b>✓</b></div>
+  </div><p class="explain">Полосы показывают категории будущего анализа, а не измеренную точность модели.</p></div>
+  <div class="panel"><h3>История прогнозов</h3><p style="color:var(--muted);font-size:13px">После подключения данных здесь появятся завершённые прогнозы, фактические результаты и статистика попаданий.</p><div class="pred"><div><small>Статистика</small><b>Проверяемая точность</b></div><span class="tag">Важно</span></div></div>
+</div>
+<div class="disclaimer">Важно: сейчас это демонстрационная версия интерфейса. Прогнозы и проценты на карточках условные. Для реальной работы нужны актуальные спортивные данные, серверная часть, модель прогнозирования и накопление результатов. Спортивные прогнозы не гарантируют выигрыш.</div>
+<footer>SPORT AI PRO · Русская версия · Демонстрационный прототип</footer>
+</div>
+<script>
+const sport=document.getElementById('sport');
+function filter(){document.querySelectorAll('#matches .card').forEach(card=>{const s=card.dataset.sport;card.style.display=(sport.value==='Все виды спорта'||!s||s===sport.value)?'block':'none';});}
+sport.addEventListener('change',filter);
+document.getElementById('refresh').addEventListener('click',()=>{filter();const b=document.getElementById('refresh');b.textContent='Обновлено';setTimeout(()=>b.textContent='Обновить',1000);});
+</script>
+</body></html>

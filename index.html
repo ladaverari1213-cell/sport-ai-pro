@@ -22,17 +22,6 @@ button{cursor:pointer}button:hover{border-color:var(--blue)}button:disabled{opac
 footer{padding:25px 0;color:#6f849d;font-size:12px;text-align:center}a{color:#69bdff}
 .empty{grid-column:1/-1;text-align:center;padding:30px;color:var(--muted);border:1px dashed #29415e;border-radius:16px}
 @media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.cards,.section{grid-template-columns:1fr}.wrap{padding:16px}.hero{padding-top:26px}.stat strong{font-size:22px}.top{align-items:flex-start;flex-direction:column}}
-
-.market-wrap{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
-.market-title{font-size:12px;color:var(--cyan);font-weight:800;letter-spacing:.8px;margin:0 0 9px}
-.market-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.market-box{background:#0b1727;border:1px solid #203650;border-radius:11px;padding:10px;min-width:0}
-.market-box label{display:block;color:var(--muted);font-size:11px;margin-bottom:6px}
-.market-box select{width:100%;padding:8px 7px;font-size:12px}
-.market-status{font-size:11px;color:var(--yellow);margin-top:10px;line-height:1.4}
-.market-status strong{color:var(--text)}
-@media(max-width:560px){.market-grid{grid-template-columns:1fr}.market-box{display:grid;grid-template-columns:90px 1fr;align-items:center;gap:8px}.market-box label{margin:0}}
-
 </style>
 </head>
 <body>
@@ -44,7 +33,7 @@ footer{padding:25px 0;color:#6f849d;font-size:12px;text-align:center}a{color:#69
 <section class="hero">
   <div class="eyebrow">АНАЛИТИКА • СТАТИСТИКА • СПОРТИВНЫЕ ДАННЫЕ</div>
   <h2>Спорт. Данные.<br><span style="color:#42b5ff">Интеллект.</span></h2>
-  <p>Актуальные матчи из открытых источников. Выбирай рынок: исход, тотал или фору. Вероятности появятся после проверки расчётной модели на исторических результатах.</p>
+  <p>Актуальные матчи из открытых источников. На этом этапе сайт показывает расписание и результаты; прогнозы появятся только после разработки и проверки модели.</p>
 </section>
 <section class="stats">
   <div class="stat"><small>Матчей загружено</small><strong id="matchCount">—</strong><div class="note">Из выбранного источника</div></div>
@@ -56,6 +45,7 @@ footer{padding:25px 0;color:#6f849d;font-size:12px;text-align:center}a{color:#69
   <h3>Матчи и результаты</h3>
   <div class="filters">
     <select id="sport" aria-label="Вид спорта"><option value="all">Все виды спорта</option><option value="football">Футбол</option><option value="hockey">Хоккей</option><option value="basketball">Баскетбол</option></select>
+    <select id="league" aria-label="Футбольная лига"><option value="all">Все лиги</option><option value="eng.1">Английская Премьер-лига</option><option value="esp.1">Испанская Ла Лига</option><option value="ger.1">Немецкая Бундеслига</option></select>
     <select id="period" aria-label="Период"><option value="all">Все доступные</option><option value="upcoming">Предстоящие</option><option value="completed">Завершённые</option></select>
     <button id="refresh">Обновить данные</button>
   </div>
@@ -63,13 +53,13 @@ footer{padding:25px 0;color:#6f849d;font-size:12px;text-align:center}a{color:#69
 <div class="cards" id="matches"><div class="empty">Нажми «Обновить данные», чтобы загрузить матчи из открытых источников.</div></div>
 <div class="section">
   <div class="panel"><h3>Подключённые источники</h3><div class="source-list">
-    <div class="source"><span>Футбол — OpenLigaDB</span><span id="footballSource">Ожидание</span></div>
+    <div class="source"><span>Футбол — ESPN (Англия, Испания, Германия)</span><span id="footballSource">Ожидание</span></div>
     <div class="source"><span>Хоккей — NHL</span><span id="hockeySource">Ожидание</span></div>
     <div class="source"><span>Баскетбол — ESPN NBA</span><span id="basketballSource">Ожидание</span></div>
-  </div><p class="explain">Источники внешние и могут временно ограничивать доступ. Покрытие зависит от лиги и сезона.</p></div>
-  <div class="panel"><h3>Рынки прогнозирования</h3><p class="explain">Добавлены варианты исхода (П1 / Х / П2), тотала (больше / меньше) и форы для каждой команды. Следующий этап — подключить расчёт вероятностей на основе формы, статистики и истории встреч.</p><div class="source"><span>Исход · Тотал · Фора</span><span>Интерфейс готов</span></div><div class="source"><span>Вероятности и коэффициенты</span><span>Пока не рассчитываются</span></div></div>
+  </div><p class="explain">Источники внешние и могут временно ограничивать доступ. Футбольные разделы: английская Премьер-лига, испанская Ла Лига и немецкая Бундеслига. Покрытие зависит от доступности ESPN и сезона.</p></div>
+  <div class="panel"><h3>Следующий этап</h3><p class="explain">Добавим статистику команд, форму, личные встречи и расчёт вероятностей. До проверки на исторических данных сайт не будет показывать выдуманную «точность ИИ».</p><div class="source"><span>Модель прогнозирования</span><span>Ещё не подключена</span></div></div>
 </div>
-<div class="notice">Важно: это клиентская версия для GitHub Pages. Данные загружаются напрямую из внешних открытых источников; доступность зависит от их работы и правил CORS. NHL загружается через публичный CORS-посредник — это сторонний сервис. На сайте пока нет проверенной модели вероятностей и рекомендаций для ставок. Выбор рынков — это интерфейс, а не готовый прогноз.</div>
+<div class="notice">Важно: это клиентская версия для GitHub Pages. Данные загружаются напрямую из внешних открытых источников; доступность зависит от их работы и правил CORS. NHL загружается через публичный CORS-посредник — это сторонний сервис. На сайте пока нет прогнозов и рекомендаций для ставок.</div>
 <footer>SPORT AI PRO · Русская версия · Открытые спортивные данные</footer>
 </div>
 <script>
@@ -93,19 +83,15 @@ function crest(name, logo){
   return `<div class=\"crest ${url?'has-logo':''}\">${url?`<img src=\"${esc(url)}\" alt=\"Эмблема ${esc(name)}\" loading=\"lazy\" referrerpolicy=\"no-referrer\" onerror=\"this.remove();this.parentElement.classList.remove('has-logo')\">`:''}<span class=\"initials\">${initials}</span></div>`;
 }
 function render(){
-  const sport = $('sport').value, period = $('period').value;
+  const sport = $('sport').value, period = $('period').value, league = $('league').value;
   const now = Date.now();
-  const list = state.matches.filter(m => (sport==='all'||m.sport===sport) &&
+  const list = state.matches.filter(m => (sport==='all'||m.sport===sport) && (league==='all'||m.leagueCode===league||m.sport!=='football') &&
     (period==='all'||(period==='upcoming'&&!m.finished&&!m.live&&(!m.date||new Date(m.date).getTime()>=now))||(period==='completed'&&m.finished)));
   $('matchCount').textContent = list.length;
   if(!list.length){$('matches').innerHTML='<div class="empty">По выбранным фильтрам матчей нет. Попробуй другой вид спорта или период.</div>';return;}
   $('matches').innerHTML = list.sort((a,b)=>(new Date(a.date||0))-(new Date(b.date||0))).map(m=>{
     const score = (m.homeScore!==null && m.awayScore!==null) ? `<div class="score">${esc(m.homeScore)} : ${esc(m.awayScore)}</div>` : '<div class="vs">VS</div>';
-    const totals = m.sport==='football' ? ['1,5','2,5','3,5'] : m.sport==='hockey' ? ['4,5','5,5','6,5'] : ['210,5','220,5','230,5'];
-    const handicaps = m.sport==='basketball' ? ['-3,5','-5,5','+3,5','+5,5'] : ['-1,5','-0,5','+0,5','+1,5'];
-    const drawOption = m.sport==='basketball' ? '' : '<option value="X">Ничья (Х)</option>';
-    const outcomeOptions = `<option value="P1">П1 · ${esc(m.home)}</option>${drawOption}<option value="P2">П2 · ${esc(m.away)}</option>`;
-    return `<article class="card"><div class="matchtop"><span>${esc(m.league)} · ${esc(m.source)}</span><span class="tag ${m.live?'':'wait'}">${statusText(m)}</span></div><div class="teams"><div class="team">${crest(m.home,m.homeLogo)}${esc(m.home)}</div>${score}<div class="team">${crest(m.away,m.awayLogo)}${esc(m.away)}</div></div><div class="meta">${fmt(m.date)}${m.detail?' · '+esc(m.detail):''}</div><div class="market-wrap"><div class="market-title">РЫНКИ ДЛЯ АНАЛИЗА</div><div class="market-grid"><div class="market-box"><label>Исход матча</label><select class="market-choice" aria-label="Исход матча">${outcomeOptions}</select></div><div class="market-box"><label>Тотал</label><select class="market-choice" aria-label="Тотал"><option value="over">Больше ${totals[0]}</option><option value="under">Меньше ${totals[0]}</option><option value="over2">Больше ${totals[1]}</option><option value="under2">Меньше ${totals[1]}</option><option value="over3">Больше ${totals[2]}</option><option value="under3">Меньше ${totals[2]}</option></select></div><div class="market-box"><label>Фора</label><select class="market-choice" aria-label="Фора"><option>Ф1 (${handicaps[0]})</option><option>Ф1 (${handicaps[1]})</option><option>Ф2 (${handicaps[2]})</option><option>Ф2 (${handicaps[3]})</option></select></div></div><div class="market-status"><strong>Статус:</strong> выбор рынка доступен. Вероятность и рекомендация пока не рассчитаны — модель ещё проверяется.</div></div></article>`;
+    return `<article class="card"><div class="matchtop"><span>${esc(m.league)} · ${esc(m.source)}</span><span class="tag ${m.live?'':'wait'}">${statusText(m)}</span></div><div class="teams"><div class="team">${crest(m.home,m.homeLogo)}${esc(m.home)}</div>${score}<div class="team">${crest(m.away,m.awayLogo)}${esc(m.away)}</div></div><div class="meta">${fmt(m.date)}${m.detail?' · '+esc(m.detail):''}</div></article>`;
   }).join('');
 }
 function setSource(s, ok, detail=''){
@@ -124,18 +110,33 @@ async function fetchJson(url, options={}){
   } finally {clearTimeout(timer);}
 }
 async function loadFootball(){
-  // OpenLigaDB: свободный футбольный API. Для первой версии загружаем сезон немецкой Бундеслиги.
-  const data=await fetchJson(`https://api.openligadb.de/getmatchdata/bl1/${season}`);
-  return (Array.isArray(data)?data:[]).map(x=>{
-    const results=x.matchResults||[];
-    const final=results.find(r=>r.resultTypeID===2)||results[results.length-1];
-    const homeScore=final?.pointsTeam1 ?? null, awayScore=final?.pointsTeam2 ?? null;
-    return {sport:'football',league:x.leagueName||'Бундеслига',source:'OpenLigaDB',
-      home:x.team1?.teamName||'Команда 1',away:x.team2?.teamName||'Команда 2',
-      homeLogo:x.team1?.teamIconUrl||'',awayLogo:x.team2?.teamIconUrl||'',
-      date:x.matchDateTimeUTC||x.matchDateTime,homeScore,awayScore,
-      finished:!!x.matchIsFinished,live:!x.matchIsFinished && !!x.matchDateTime && Math.abs(Date.now()-new Date(x.matchDateTime).getTime())<3*60*60*1000};
-  });
+  // ESPN открытый scoreboard: отдельные соревнования Англии, Испании и Германии.
+  const leagues=[
+    {code:'eng.1',name:'Английская Премьер-лига'},
+    {code:'esp.1',name:'Испанская Ла Лига'},
+    {code:'ger.1',name:'Немецкая Бундеслига'}
+  ];
+  const now=new Date();
+  const startYear=now.getMonth()>=6?now.getFullYear():now.getFullYear()-1;
+  const from=`${startYear}0701`, to=`${startYear+1}0630`;
+  const results=await Promise.all(leagues.map(async league=>{
+    const data=await fetchJson(`https://site.api.espn.com/apis/site/v2/sports/soccer/${league.code}/scoreboard?limit=100&dates=${from}-${to}`);
+    return (data.events||[]).map(e=>{
+      const comp=e.competitions?.[0], teams=comp?.competitors||[];
+      const h=teams.find(t=>t.homeAway==='home')||teams[0]||{};
+      const a=teams.find(t=>t.homeAway==='away')||teams[1]||{};
+      const type=comp?.status?.type||e.status?.type||{};
+      const finished=!!type.completed;
+      const live=type.state==='in';
+      const logo=t=>t.team?.logo||t.team?.logos?.[0]?.href||'';
+      return {sport:'football',league:league.name,leagueCode:league.code,source:'ESPN',
+        home:h.team?.displayName||h.team?.name||'Хозяева',away:a.team?.displayName||a.team?.name||'Гости',
+        homeLogo:logo(h),awayLogo:logo(a),date:e.date,
+        homeScore:h.score!=null?Number(h.score):null,awayScore:a.score!=null?Number(a.score):null,
+        finished,live,detail:type.shortDetail||type.description||''};
+    });
+  }));
+  return results.flat();
 }
 async function loadHockey(){
   // NHL API не отдаёт CORS-заголовок; используем публичный посредник. Если он недоступен, показываем ошибку.
@@ -184,6 +185,7 @@ async function refresh(){
   render();btn.disabled=false;btn.textContent='Обновить данные';
 }
 $('sport').addEventListener('change',render);
+$('league').addEventListener('change',render);
 $('period').addEventListener('change',render);
 $('refresh').addEventListener('click',refresh);
 refresh();

@@ -21,6 +21,7 @@ button{cursor:pointer}button:hover{border-color:var(--blue)}button:disabled{opac
 .notice{border:1px solid #59451d;background:#211b0d;color:#e8d39b;border-radius:12px;padding:12px 14px;font-size:12px;margin-top:20px}
 footer{padding:25px 0;color:#6f849d;font-size:12px;text-align:center}a{color:#69bdff}
 .empty{grid-column:1/-1;text-align:center;padding:30px;color:var(--muted);border:1px dashed #29415e;border-radius:16px}
+.fonbet{margin-top:13px;padding:12px;border:1px solid #31516f;border-radius:11px;background:#0b1a2b}.fonbet strong{display:block;color:#9bd3ff;font-size:13px;margin-bottom:4px}.fonbet p{margin:0 0 9px;color:var(--muted);font-size:11px}.fonbet a{display:inline-block;text-decoration:none;background:#17395a;border:1px solid #35638b;color:#d9efff;padding:7px 11px;border-radius:8px;font-size:12px}.fonbet a:hover{background:#20517e}
 @media(max-width:760px){.predgrid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.cards,.section{grid-template-columns:1fr}.wrap{padding:16px}.hero{padding-top:26px}.stat strong{font-size:22px}.top{align-items:flex-start;flex-direction:column}}
 </style>
 </head>
@@ -61,9 +62,9 @@ footer{padding:25px 0;color:#6f849d;font-size:12px;text-align:center}a{color:#69
     <div class="source"><span>Хоккей — КХЛ</span><span id="khlSource">Ожидание</span></div>
     <div class="source"><span>Баскетбол — НБА</span><span id="basketballSource">Ожидание</span></div>
   </div><p class="explain">Источники внешние и могут временно ограничивать доступ. Футбольные разделы: английская Премьер-лига, испанская Ла Лига и немецкая Бундеслига. Покрытие зависит от доступности ESPN и сезона.</p></div>
-  <div class="panel"><h3>Модель прогнозирования</h3><p class="explain">Расчёт по последним завершённым матчам: футбол и хоккей — исход, тотал, фора; НБА — победитель, тотал, фора. Для хоккея исход 1/Х/2 относится к основному времени.</p><div class="source"><span>Метод</span><span>Статистика + распределение Пуассона</span></div><div class="source"><span>Минимум данных</span><span>5 игр на команду</span></div></div>
+  <div class="panel"><h3>Модель прогнозирования и линия Фонбет</h3><p class="explain">Расчёт по последним завершённым матчам: футбол и хоккей — исход, тотал, фора; НБА — победитель, тотал, фора. Для хоккея исход 1/Х/2 относится к основному времени.</p><div class="source"><span>Метод</span><span>Статистика + распределение Пуассона</span></div><div class="source"><span>Минимум данных</span><span>5 игр на команду</span></div></div>
 </div>
-<div class="notice">Важно: это клиентская версия для GitHub Pages. Данные загружаются напрямую из внешних открытых источников; доступность зависит от их работы и правил CORS. NHL загружается через публичный CORS-посредник — это сторонний сервис. Прогнозы являются статистической оценкой, а не гарантией результата. Коэффициенты букмекеров не подключены.</div>
+<div class="notice">Важно: это клиентская версия для GitHub Pages. Данные загружаются напрямую из внешних открытых источников; доступность зависит от их работы и правил CORS. NHL загружается через публичный CORS-посредник — это сторонний сервис. Прогнозы являются статистической оценкой, а не гарантией результата. Коэффициенты Фонбет: без платного API-ключа доступны только переход на официальный сайт и ручная проверка линии. SPORT AI PRO не подставляет и не имитирует букмекерские коэффициенты.</div>
 <footer>SPORT AI PRO · Русская версия · Открытые спортивные данные</footer>
 </div>
 <script>
@@ -132,7 +133,7 @@ function render(){
   if(!list.length){$('matches').innerHTML='<div class="empty">По выбранным фильтрам матчей нет. Попробуй другой вид спорта или период.</div>';return;}
   $('matches').innerHTML = list.sort((a,b)=>(new Date(a.date||0))-(new Date(b.date||0))).map(m=>{
     const score = (m.homeScore!==null && m.awayScore!==null) ? `<div class="score">${esc(m.homeScore)} : ${esc(m.awayScore)}</div>` : '<div class="vs">VS</div>';
-    return `<article class="card"><div class="matchtop"><span>${esc(m.league)} · ${esc(m.source)}</span><span class="tag ${m.live?'':'wait'}">${statusText(m)}</span></div><div class="teams"><div class="team">${crest(m.home,m.homeLogo)}${esc(m.home)}</div>${score}<div class="team">${crest(m.away,m.awayLogo)}${esc(m.away)}</div></div><div class="meta">${fmt(m.date)}${m.detail?' · '+esc(m.detail):''}</div>${makePrediction(m)}</article>`;
+    return `<article class="card"><div class="matchtop"><span>${esc(m.league)} · ${esc(m.source)}</span><span class="tag ${m.live?'':'wait'}">${statusText(m)}</span></div><div class="teams"><div class="team">${crest(m.home,m.homeLogo)}${esc(m.home)}</div>${score}<div class="team">${crest(m.away,m.awayLogo)}${esc(m.away)}</div></div><div class="meta">${fmt(m.date)}${m.detail?' · '+esc(m.detail):''}</div>${makePrediction(m)}<div class="fonbet"><strong>Коэффициенты Фонбет</strong><p>Проверь актуальную линию на сайте букмекера. Прямой бесплатный поток коэффициентов пока не подключён.</p><a href="https://fon.bet/" target="_blank" rel="noopener noreferrer">Открыть Фонбет ↗</a></div></article>`;
   }).join('');
 }
 function setSource(s, ok, detail=''){

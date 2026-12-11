@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#07111f">
-<title>SPORT AI PRO — спортивная аналитика</title>
+<title>SPORT AI PRO — полная спортивная аналитика</title>
 <style>
 :root{--bg:#060b14;--panel:#0d1726;--panel2:#101e31;--line:#1d3048;--text:#edf5ff;--muted:#91a5bd;--blue:#36a3ff;--cyan:#32e0d0;--green:#32d69a;--yellow:#ffc857;--red:#ff7d7d}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -10%,#102d50 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 Inter,Arial,sans-serif}
@@ -21,10 +21,9 @@ button{cursor:pointer}button:hover{border-color:var(--blue)}button:disabled{opac
 .notice{border:1px solid #59451d;background:#211b0d;color:#e8d39b;border-radius:12px;padding:12px 14px;font-size:12px;margin-top:20px}
 footer{padding:25px 0;color:#6f849d;font-size:12px;text-align:center}a{color:#69bdff}
 .empty{grid-column:1/-1;text-align:center;padding:30px;color:var(--muted);border:1px dashed #29415e;border-radius:16px}
-.history-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 16px}.history-stat{padding:12px;border:1px solid var(--line);border-radius:12px;background:#0a1727}.history-stat small{display:block;color:var(--muted)}.history-stat strong{font-size:22px}.grade-list{display:grid;gap:7px;margin-top:14px}.grade-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;background:#102138;border-radius:8px;font-size:12px}.grade-ok{color:var(--green);font-weight:700}.grade-no{color:var(--red);font-weight:700}.grade-na{color:var(--yellow);font-weight:700}.history-note{font-size:11px;color:var(--muted);margin-top:10px}
-@media(max-width:520px){.history-stats{grid-template-columns:1fr}}
-
 @media(max-width:760px){.predgrid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.cards,.section{grid-template-columns:1fr}.wrap{padding:16px}.hero{padding-top:26px}.stat strong{font-size:22px}.top{align-items:flex-start;flex-direction:column}}
+.viewTab.active{background:linear-gradient(120deg,#0879db,#155b88);border-color:#39b8ff}.historyResult{font-size:13px;margin-top:12px;padding:10px;border-radius:10px;background:#102138}.good{color:#75efbd}.bad{color:#ff9b9b}.muted{color:var(--muted)}.analysisGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.barline{height:8px;background:#1a2c42;border-radius:10px;overflow:hidden;margin-top:6px}.barline i{display:block;height:100%;background:linear-gradient(90deg,#1689e8,#32e0d0)}
+@media(max-width:760px){.analysisGrid{grid-template-columns:1fr}.viewTab{flex:1 1 44%}}
 </style>
 </head>
 <body>
@@ -36,7 +35,7 @@ footer{padding:25px 0;color:#6f849d;font-size:12px;text-align:center}a{color:#69
 <section class="hero">
   <div class="eyebrow">АНАЛИТИКА • СТАТИСТИКА • СПОРТИВНЫЕ ДАННЫЕ</div>
   <h2>Спорт. Данные.<br><span style="color:#42b5ff">Интеллект.</span></h2>
-  <p>Матчи и результаты из открытых источников. Сайт сохраняет прогноз до начала матча, а после завершения сравнивает его с фактическим счётом в отдельной истории.</p>
+  <p>Матчи и результаты из открытых источников. Статистическая модель оценивает исход, тотал и фору по последним завершённым играм команд.</p>
 </section>
 <section class="stats">
   <div class="stat"><small>Матчей загружено</small><strong id="matchCount">—</strong><div class="note">Из выбранного источника</div></div>
@@ -44,15 +43,24 @@ footer{padding:25px 0;color:#6f849d;font-size:12px;text-align:center}a{color:#69
   <div class="stat"><small>Последнее обновление</small><strong id="updatedAt" style="font-size:18px">—</strong><div class="note">Время на этом устройстве</div></div>
   <div class="stat"><small>Режим</small><strong style="font-size:19px">ДАННЫЕ</strong><div class="note">Без API-ключей и своего сервера</div></div>
 </section>
+<nav class="filters" style="margin:18px 0 8px" aria-label="Разделы сайта">
+  <button class="viewTab" data-view="upcoming">Предстоящие</button><button class="viewTab" data-view="completed">Завершённые</button><button class="viewTab" data-view="history">История прогнозов</button><button class="viewTab" data-view="best">Лучшие прогнозы</button><button class="viewTab" data-view="analysis">Анализ и статистика</button>
+</nav>
+<section class="stats" id="proStats">
+ <div class="stat"><small>Прогнозов сохранено</small><strong id="savedCount">0</strong><div class="note">За всё время на этом устройстве</div></div>
+ <div class="stat"><small>Проверено</small><strong id="checkedCount">0</strong><div class="note">Есть сохранённый прогноз и результат</div></div>
+ <div class="stat"><small>Угадано</small><strong id="hitCount">—</strong><div class="note">По основному исходу</div></div>
+ <div class="stat"><small>Точность</small><strong id="accuracy">—</strong><div class="note">Только по проверенным прогнозам</div></div>
+</section>
 <div class="toolbar">
-  <h3>Матчи и результаты</h3>
+  <h3 id="viewHeading">Предстоящие матчи</h3>
   <div class="filters">
     <select id="sport" aria-label="Вид спорта"><option value="all">Все виды спорта</option><option value="football">Футбол</option><option value="hockey">Хоккей</option><option value="basketball">Баскетбол</option></select>
     <select id="league" aria-label="Лига">
 <option value="all">Все лиги</option>
 <optgroup label="Футбол"><option value="eng.1">Английская Премьер-лига</option><option value="esp.1">Испанская Ла Лига</option><option value="ger.1">Немецкая Бундеслига</option><option value="rus.1">Российская Премьер-лига</option><option value="ita.1">Итальянская Серия А</option><option value="fra.1">Французская Лига 1</option><option value="ned.1">Нидерланды — Эредивизи</option><option value="por.1">Португалия — Примейра</option><option value="bel.1">Бельгия — Про-лига</option><option value="tur.1">Турция — Суперлига</option><option value="sco.1">Шотландия — Премьершип</option><option value="uefa.champions">Лига чемпионов УЕФА</option></optgroup>
 <optgroup label="Хоккей"><option value="NHL">НХЛ</option><option value="KHL">КХЛ</option></optgroup><optgroup label="Баскетбол"><option value="NBA">НБА</option></optgroup></select>
-    <select id="period" aria-label="Раздел матчей"><option value="upcoming">Предстоящие матчи</option><option value="history">Завершённые · проверка ИИ</option></select>
+    <select id="period" aria-label="Период"><option value="all">Все доступные</option><option value="upcoming">Предстоящие</option><option value="completed">Завершённые</option></select>
     <button id="refresh">Обновить данные</button>
   </div>
 </div>
@@ -63,82 +71,20 @@ footer{padding:25px 0;color:#6f849d;font-size:12px;text-align:center}a{color:#69
     <div class="source"><span>Хоккей — НХЛ</span><span id="hockeySource">Ожидание</span></div>
     <div class="source"><span>Хоккей — КХЛ</span><span id="khlSource">Ожидание</span></div>
     <div class="source"><span>Баскетбол — НБА</span><span id="basketballSource">Ожидание</span></div>
-  </div><p class="explain">Источники внешние и могут временно ограничивать доступ. Футбольные разделы: английская Премьер-лига, испанская Ла Лига и немецкая Бундеслига. Покрытие зависит от доступности ESPN и сезона.</p></div>
+  </div><p class="explain">Источники внешние и могут временно ограничивать доступ. Футбольные турниры включают АПЛ, Ла Лигу, Бундеслигу, РПЛ и другие доступные лиги. Полнота расписания зависит от ESPN.</p></div>
   <div class="panel"><h3>Модель прогнозирования</h3><p class="explain">Расчёт по последним завершённым матчам: футбол и хоккей — исход, тотал, фора; НБА — победитель, тотал, фора. Для хоккея исход 1/Х/2 относится к основному времени.</p><div class="source"><span>Метод</span><span>Статистика + распределение Пуассона</span></div><div class="source"><span>Минимум данных</span><span>5 игр на команду</span></div></div>
 </div>
-<div class="notice">Важно: это клиентская версия для GitHub Pages. Данные загружаются напрямую из внешних открытых источников; доступность зависит от их работы и правил CORS. NHL загружается через публичный CORS-посредник — это сторонний сервис. Прогнозы являются статистической оценкой, а не гарантией результата. Букмекерские коэффициенты не используются. Сайт показывает только расчётные спортивные прогнозы.</div>
+<div class="notice">Важно: это клиентская версия для GitHub Pages. Данные загружаются напрямую из внешних открытых источников; доступность зависит от их работы и правил CORS. NHL загружается через публичный CORS-посредник — это сторонний сервис. Прогнозы являются статистической оценкой, а не гарантией результата. Коэффициенты букмекеров не подключены.</div>
 <footer>SPORT AI PRO · Русская версия · Открытые спортивные данные</footer>
 </div>
 <script>
 const $ = id => document.getElementById(id);
-const state = { matches: [], available: {football:false,hockey:false,khl:false,basketball:false}, footballPartial:false };
+const state = { matches: [], available: {football:false,hockey:false,khl:false,basketball:false}, footballPartial:false, view:'upcoming' };
+const HISTORY_KEY='sport_ai_pro_prediction_history_v1';
+let predictionHistory=loadHistory();
+function loadHistory(){try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]')}catch{return []}}
+function saveHistory(){try{localStorage.setItem(HISTORY_KEY,JSON.stringify(predictionHistory))}catch(e){console.warn('Не удалось сохранить историю',e)}}
 const season = new Date().getFullYear();
-const HISTORY_KEY='sportAiProPredictionHistoryV1';
-let predictionHistory=loadPredictionHistory();
-function loadPredictionHistory(){try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||'{}')||{};}catch(e){return {};}}
-function savePredictionHistory(){try{localStorage.setItem(HISTORY_KEY,JSON.stringify(predictionHistory));}catch(e){console.warn('Не удалось сохранить историю прогнозов',e);}}
-function matchKey(m){return String(m.id&&!/undefined|null/.test(m.id)?m.id:[m.sport,m.leagueCode,m.date,m.home,m.away].join('|'));}
-function snapshotPrediction(m){
-  const html=makePrediction(m);if(!html)return null;
-  const doc=new DOMParser().parseFromString(html,'text/html');
-  const cells=[...doc.querySelectorAll('.predcell')].map(c=>({label:c.querySelector('b')?.textContent?.trim()||'',value:c.querySelector('strong')?.textContent?.replace(/\s+/g,' ').trim()||''}));
-  if(!cells.length)return null;
-  return {cells,createdAt:new Date().toISOString()};
-}
-function capturePredictions(){
-  const now=Date.now();
-  for(const m of state.matches){
-    if(m.finished||m.live||!m.date||new Date(m.date).getTime()<=now)continue;
-    const key=matchKey(m);if(predictionHistory[key])continue;
-    const prediction=snapshotPrediction(m);if(!prediction)continue;
-    predictionHistory[key]={key,sport:m.sport,league:m.league,leagueCode:m.leagueCode,home:m.home,away:m.away,date:m.date,homeLogo:m.homeLogo||'',awayLogo:m.awayLogo||'',prediction,settled:false};
-  }
-  for(const m of state.matches){
-    if(!m.finished||!Number.isFinite(m.homeScore)||!Number.isFinite(m.awayScore))continue;
-    const rec=predictionHistory[matchKey(m)];if(!rec||rec.settled)continue;
-    rec.settled=true;rec.homeScore=m.homeScore;rec.awayScore=m.awayScore;rec.finishedAt=new Date().toISOString();
-    rec.grades=gradePrediction(rec,m);
-  }
-  savePredictionHistory();
-}
-function pctValues(value){return [...String(value).matchAll(/(\d+(?:[.,]\d+)?)%/g)].map(x=>Number(x[1].replace(',','.')));}
-function numberFrom(value){const x=String(value).match(/(\d+(?:[.,]\d+)?)/);return x?Number(x[1].replace(',','.')):null;}
-function gradePrediction(rec,m){
-  const hs=m.homeScore,as=m.awayScore,total=hs+as,grades=[];
-  for(const cell of rec.prediction.cells){
-    const label=cell.label,value=cell.value,ps=pctValues(value);let hit=null,pick='';
-    if(label.startsWith('ИСХОД')){
-      if(rec.sport==='hockey'){pick='Не проверяется';}
-      else if(rec.sport==='basketball'){pick=ps[0]>=ps[1]?rec.home:rec.away;hit=(hs>as?0:1)===(ps[0]>=ps[1]?0:1);}
-      else{const idx=ps.indexOf(Math.max(...ps));pick=['П1','Х','П2'][idx]||'—';const actual=hs>as?0:hs===as?1:2;hit=idx===actual;}
-    }else if(label.startsWith('ФОРА −')){const line=numberFrom(value)||1.5;pick=`Ф1 (−${String(line).replace('.',',')})`;hit=hs-as>line;}
-    else if(label.startsWith('ФОРА +')){const line=numberFrom(value)||1.5;pick=`Ф2 (+${String(line).replace('.',',')})`;hit=as+line>hs;}
-    else if(label.startsWith('ИНД. ТОТАЛ')){
-      const isHome=label.includes(rec.home);const score=isHome?hs:as;const line=numberFrom(value)||0;const over=ps[0]>=ps[1];pick=`${over?'Б':'М'} ${String(line).replace('.',',')}`;hit=over?score>line:score<line;
-    }else if(label.startsWith('ОБЩИЙ ТОТАЛ')){
-      const line=numberFrom(label)||0;const over=ps[0]>=ps[1];pick=`${over?'Б':'М'} ${String(line).replace('.',',')}`;hit=over?total>line:total<line;
-    }
-    grades.push({label,pick,hit});
-  }
-  return grades;
-}
-function renderHistory(){
-  const sport=$('sport').value,league=$('league').value;
-  const saved=Object.values(predictionHistory).filter(r=>r.settled&&(sport==='all'||r.sport===sport)&&(league==='all'||r.leagueCode===league));
-  const savedKeys=new Set(saved.map(r=>r.key));
-  const liveCompleted=state.matches.filter(m=>m.finished&&Number.isFinite(m.homeScore)&&Number.isFinite(m.awayScore)&&(sport==='all'||m.sport===sport)&&(league==='all'||m.leagueCode===league)&&!savedKeys.has(matchKey(m))).map(m=>({key:matchKey(m),sport:m.sport,league:m.league,leagueCode:m.leagueCode,home:m.home,away:m.away,date:m.date,homeLogo:m.homeLogo||'',awayLogo:m.awayLogo||'',homeScore:m.homeScore,awayScore:m.awayScore,settled:true,grades:[],noSavedPrediction:true}));
-  const records=[...saved,...liveCompleted].sort((a,b)=>new Date(b.date)-new Date(a.date));
-  const checked=saved.flatMap(r=>(r.grades||[]).filter(g=>g.hit!==null));
-  const wins=checked.filter(g=>g.hit).length,losses=checked.length-wins,rate=checked.length?Math.round(wins/checked.length*100):0;
-  $('matchCount').textContent=records.length;
-  const stats=`<div class="history-stats"><div class="history-stat"><small>Верных прогнозов</small><strong class="grade-ok">${wins}</strong></div><div class="history-stat"><small>Неверных прогнозов</small><strong class="grade-no">${losses}</strong></div><div class="history-stat"><small>Точность по проверенным рынкам</small><strong>${checked.length?rate+'%':'—'}</strong></div></div>`;
-  if(!records.length){$('matches').innerHTML=stats+'<div class="empty">Завершённых матчей пока нет в доступных источниках. История прогнозов начнёт накапливаться после сохранения прогнозов до начала игр.</div>';return;}
-  $('matches').innerHTML=stats+records.map(r=>{
-    const rows=r.noSavedPrediction?'<div class="grade-row"><span>Прогноз SPORT AI PRO</span><strong class="grade-na">НЕ СОХРАНЁН ДО МАТЧА</strong></div>':(r.grades||[]).map(g=>`<div class="grade-row"><span>${esc(g.label)}<br><b>${esc(g.pick||'—')}</b></span><strong class="${g.hit===true?'grade-ok':g.hit===false?'grade-no':'grade-na'}">${g.hit===true?'УГАДАЛ':g.hit===false?'НЕ УГАДАЛ':'НЕТ ДАННЫХ'}</strong></div>`).join('');
-    const note=r.noSavedPrediction?'Этот матч завершился до установки системы сохранения прогнозов. Оценить точность задним числом нельзя.':`Прогноз сохранён: ${new Date(r.prediction.createdAt).toLocaleString('ru-RU')}. ${r.sport==='hockey'?'Исход 1/Х/2 не оценивается: источник не предоставляет надёжный счёт основного времени.':''}`;
-    return `<article class="card"><div class="matchtop"><span>${esc(r.league)} · ${new Date(r.date).toLocaleDateString('ru-RU')}</span><span class="tag">Завершён</span></div><div class="teams"><div class="team">${crest(r.home,r.homeLogo)}${esc(r.home)}</div><div class="score">${r.homeScore} : ${r.awayScore}</div><div class="team">${crest(r.away,r.awayLogo)}${esc(r.away)}</div></div><div class="grade-list">${rows}</div><div class="history-note">${note}</div></article>`;
-  }).join('');
-}
 const dateKey = d => {
   const x = new Date(d);
   return Number.isNaN(x.getTime()) ? null : x.toLocaleDateString('sv-SE');
@@ -163,13 +109,6 @@ function teamForm(teamName, leagueCode, sport){
   return {n:games.length,gf:gf/games.length,ga:ga/games.length};
 }
 function poisson(lam,k){let p=Math.exp(-lam);for(let i=1;i<=k;i++)p*=lam/i;return p;}
-function pct(x){return Math.round(Math.max(0,Math.min(1,x))*100)+'%';}
-function poissonRange(lam,max=15){return Array.from({length:max+1},(_,i)=>poisson(lam,i));}
-function overProb(lam,line,max=15){
-  const ps=poissonRange(lam,max); let under=0;
-  for(let i=0;i<=Math.floor(line);i++) under+=ps[i]||0;
-  return 1-under;
-}
 function makePrediction(m){
   if(m.finished||m.live)return '';
   const h=teamForm(m.home,m.leagueCode,m.sport),a=teamForm(m.away,m.leagueCode,m.sport);
@@ -178,28 +117,16 @@ function makePrediction(m){
   const isHockey=m.sport==='hockey';
   const lh=Math.max(.15,Math.min(isHockey?7:4.5,((h.gf+a.ga)/2)*(isHockey?1.04:1.08)));
   const la=Math.max(.15,Math.min(isHockey?7:4.5,((a.gf+h.ga)/2)*(isHockey?.96:.94)));
-  const ph=poissonRange(lh,10),pa=poissonRange(la,10);
-  let p1=0,px=0,p2=0,homeMinus=0,awayPlus=0;
-  for(let i=0;i<=10;i++)for(let j=0;j<=10;j++){
-    const q=ph[i]*pa[j];
-    if(i>j)p1+=q;else if(i===j)px+=q;else p2+=q;
-    if(i-j>=2)homeMinus+=q;
-    if(j-i>=-1)awayPlus+=q;
-  }
   const totalLine=isHockey?5.5:2.5;
-  const homeIT=isHockey?1.5:1.5,awayIT=isHockey?1.5:1.5;
-  const homeOver=overProb(lh,homeIT,10),awayOver=overProb(la,awayIT,10);
-  const totalOver=overProb(lh+la,totalLine,20);
-  const outcome=isHockey?`1 ${pct(p1)} · Х ${pct(px)} · 2 ${pct(p2)}`:`П1 ${pct(p1)} · Х ${pct(px)} · П2 ${pct(p2)}`;
-  return `<div class="prediction"><h4>Статистический прогноз · модель Пуассона</h4>
-  <div class="predgrid">
-    <div class="predcell"><b>ИСХОД ${isHockey?'(осн. время)':''}</b><strong>${outcome}</strong></div>
-    <div class="predcell"><b>ФОРА − · ${esc(m.home)}</b><strong>Ф1 (−1,5) · ${pct(homeMinus)}</strong></div>
-    <div class="predcell"><b>ФОРА + · ${esc(m.away)}</b><strong>Ф2 (+1,5) · ${pct(awayPlus)}</strong></div>
-    <div class="predcell"><b>ИНД. ТОТАЛ · ${esc(m.home)}</b><strong>Б ${String(homeIT).replace('.',',')} · ${pct(homeOver)}<br>М ${String(homeIT).replace('.',',')} · ${pct(1-homeOver)}</strong></div>
-    <div class="predcell"><b>ИНД. ТОТАЛ · ${esc(m.away)}</b><strong>Б ${String(awayIT).replace('.',',')} · ${pct(awayOver)}<br>М ${String(awayIT).replace('.',',')} · ${pct(1-awayOver)}</strong></div>
-    <div class="predcell"><b>ОБЩИЙ ТОТАЛ · ${String(totalLine).replace('.',',')}</b><strong>Б ${pct(totalOver)} · М ${pct(1-totalOver)}</strong></div>
-  </div><div class="prednote">Основа: ${h.n} последних матчей ${esc(m.home)} и ${a.n} ${esc(m.away)}. Ожидаемые ${isHockey?'шайбы':'голы'}: ${lh.toFixed(2)} : ${la.toFixed(2)}. Вероятности расчётные, не гарантируют результат.</div></div>`;
+  const ph=Array.from({length:11},(_,i)=>poisson(lh,i)),pa=Array.from({length:11},(_,i)=>poisson(la,i));
+  let p1=0,px=0,p2=0,over=0,homeMinus=0,awayPlus=0;
+  for(let i=0;i<11;i++)for(let j=0;j<11;j++){const q=ph[i]*pa[j];if(i>j)p1+=q;else if(i===j)px+=q;else p2+=q;if(i+j>=Math.ceil(totalLine))over+=q;if(i-j>=2)homeMinus+=q;if(j-i>=-1)awayPlus+=q;}
+  const pct=x=>Math.round(x*100)+'%';
+  const totalPick=over>=.5?`ТБ ${String(totalLine).replace('.',',')}`:`ТМ ${String(totalLine).replace('.',',')}`;
+  const totalProb=Math.max(over,1-over);
+  const handicapPick=homeMinus>=.5?`Ф1 (-1,5)`:`Ф2 (+1,5)`;
+  const handicapProb=Math.max(homeMinus,1-homeMinus);
+  return `<div class="prediction"><h4>Статистический прогноз · модель Пуассона</h4><div class="predgrid"><div class="predcell"><b>ИСХОД · ${isHockey?"1 / Х / 2 (осн. время)":"П1 / Х / П2"}</b><strong>${pct(p1)} / ${pct(px)} / ${pct(p2)}</strong></div><div class="predcell"><b>ТОТАЛ · ${String(totalLine).replace('.',',')}</b><strong>${totalPick} · ${pct(totalProb)}</strong></div><div class="predcell"><b>ФОРА · 1,5</b><strong>${handicapPick} · ${pct(handicapProb)}</strong></div></div><div class="prednote">Основа: ${h.n} последних матчей ${esc(m.home)} и ${a.n} ${esc(m.away)}. Ожидаемые ${isHockey?'шайбы':'голы'}: ${lh.toFixed(2)} : ${la.toFixed(2)}. Это расчётная вероятность, не проверенная точность и не гарантия.</div></div>`;
 }
 function makeBasketballPrediction(m,h,a){
   const homeExpected=Math.max(70,Math.min(145,(h.gf+a.ga)/2));
@@ -207,29 +134,45 @@ function makeBasketballPrediction(m,h,a){
   const margin=homeExpected-awayExpected,total=homeExpected+awayExpected;
   const logistic=x=>1/(1+Math.exp(-x));
   const pHome=logistic(margin/11.5),pAway=1-pHome,spread=4.5,totalLine=Math.round(total/5)*5+.5;
-  const pHomeMinus=logistic((margin-spread)/12),pAwayPlus=1-pHomeMinus;
-  const homeLine=Math.floor(homeExpected/5)*5+.5,awayLine=Math.floor(awayExpected/5)*5+.5;
-  const pHomeOver=logistic((homeExpected-homeLine)/8),pAwayOver=logistic((awayExpected-awayLine)/8);
-  const pOver=logistic((total-totalLine)/15),fmt=x=>String(x).replace('.',',');
-  return `<div class="prediction"><h4>Статистический прогноз · НБА</h4><div class="predgrid">
-  <div class="predcell"><b>ИСХОД · ПОБЕДИТЕЛЬ</b><strong>${pct(pHome)} ${esc(m.home)}<br>${pct(pAway)} ${esc(m.away)}</strong></div>
-  <div class="predcell"><b>ФОРА − · ${esc(m.home)}</b><strong>Ф1 (−4,5) · ${pct(pHomeMinus)}</strong></div>
-  <div class="predcell"><b>ФОРА + · ${esc(m.away)}</b><strong>Ф2 (+4,5) · ${pct(pAwayPlus)}</strong></div>
-  <div class="predcell"><b>ИНД. ТОТАЛ · ${esc(m.home)}</b><strong>Б ${fmt(homeLine)} · ${pct(pHomeOver)}<br>М ${fmt(homeLine)} · ${pct(1-pHomeOver)}</strong></div>
-  <div class="predcell"><b>ИНД. ТОТАЛ · ${esc(m.away)}</b><strong>Б ${fmt(awayLine)} · ${pct(pAwayOver)}<br>М ${fmt(awayLine)} · ${pct(1-pAwayOver)}</strong></div>
-  <div class="predcell"><b>ОБЩИЙ ТОТАЛ · ${fmt(totalLine)}</b><strong>Б ${pct(pOver)} · М ${pct(1-pOver)}</strong></div>
-  </div><div class="prednote">Основа: ${h.n} последних матчей ${esc(m.home)} и ${a.n} ${esc(m.away)}. Ожидаемый счёт: ${homeExpected.toFixed(1)} : ${awayExpected.toFixed(1)}. Оценка модели, не проверенная точность.</div></div>`;
+  const pCover=logistic((margin-spread)/12),pOver=logistic((total-totalLine)/15);
+  const pct=x=>Math.round(x*100)+'%';
+  return `<div class="prediction"><h4>Статистический прогноз · НБА</h4><div class="predgrid"><div class="predcell"><b>ИСХОД · ПОБЕДИТЕЛЬ</b><strong>${pct(pHome)} ${esc(m.home)} / ${pct(pAway)} ${esc(m.away)}</strong></div><div class="predcell"><b>ТОТАЛ · ${String(totalLine).replace('.',',')}</b><strong>${pOver>=.5?'ТБ':'ТМ'} ${String(totalLine).replace('.',',')} · ${pct(Math.max(pOver,1-pOver))}</strong></div><div class="predcell"><b>ФОРА · 4,5</b><strong>${pCover>=.5?'Ф1 (-4,5)':'Ф2 (+4,5)'} · ${pct(Math.max(pCover,1-pCover))}</strong></div></div><div class="prednote">Основа: ${h.n} последних матчей ${esc(m.home)} и ${a.n} ${esc(m.away)}. Ожидаемый счёт: ${homeExpected.toFixed(1)} : ${awayExpected.toFixed(1)}. Оценка модели, не проверенная точность.</div></div>`;
 }
+function getPrediction(m){
+ if(m.finished||m.live)return null;
+ const h=teamForm(m.home,m.leagueCode,m.sport),a=teamForm(m.away,m.leagueCode,m.sport); if(!h||!a)return null;
+ if(m.sport==='basketball'){
+  const he=Math.max(70,Math.min(145,(h.gf+a.ga)/2)),ae=Math.max(70,Math.min(145,(a.gf+h.ga)/2));
+  const logistic=x=>1/(1+Math.exp(-x)),ph=logistic((he-ae)/11.5);
+  return {market:'Победитель',pick:ph>=.5?'П1':'П2',prob:Math.max(ph,1-ph),homeProb:ph,awayProb:1-ph,method:'NBA статистическая модель'};
+ }
+ const ice=m.sport==='hockey',lh=Math.max(.15,Math.min(ice?7:4.5,((h.gf+a.ga)/2)*(ice?1.04:1.08))),la=Math.max(.15,Math.min(ice?7:4.5,((a.gf+h.ga)/2)*(ice?.96:.94)));
+ const pois=(l,k)=>{let q=Math.exp(-l);for(let i=1;i<=k;i++)q*=l/i;return q};const ph=Array.from({length:11},(_,i)=>pois(lh,i)),pa=Array.from({length:11},(_,i)=>pois(la,i));let p1=0,px=0,p2=0;
+ for(let i=0;i<11;i++)for(let j=0;j<11;j++){let q=ph[i]*pa[j];if(i>j)p1+=q;else if(i===j)px+=q;else p2+=q;}
+ const vals=[p1,px,p2],idx=vals.indexOf(Math.max(...vals));return {market:ice?'Исход (основное время)':'Исход',pick:['П1','Х','П2'][idx],prob:vals[idx],p1,px,p2,method:'Пуассоновская статистическая модель'};
+}
+function snapshotPredictions(){
+ for(const m of state.matches){if(m.finished||m.live||!m.date)continue;const pred=getPrediction(m);if(!pred)continue;const id=[m.leagueCode,m.home,m.away,m.date].join('|');if(predictionHistory.some(x=>x.id===id))continue;
+  predictionHistory.push({id,sport:m.sport,league:m.league,leagueCode:m.leagueCode,home:m.home,away:m.away,date:m.date,pick:pred.pick,market:pred.market,prob:pred.prob,method:pred.method,homeLogo:m.homeLogo||'',awayLogo:m.awayLogo||'',savedAt:new Date().toISOString(),result:null});
+ }
+ if(predictionHistory.length>1500)predictionHistory=predictionHistory.slice(-1500);saveHistory();
+}
+function settleHistory(){let changed=false;for(const h of predictionHistory){if(h.result||!h.date)continue;const m=state.matches.find(x=>x.leagueCode===h.leagueCode&&x.home===h.home&&x.away===h.away&&x.date===h.date&&x.finished&&Number.isFinite(x.homeScore)&&Number.isFinite(x.awayScore));if(!m)continue;let actual;if(h.sport==='basketball')actual=m.homeScore>m.awayScore?'П1':'П2';else actual=m.homeScore>m.awayScore?'П1':m.homeScore===m.awayScore?'Х':'П2';h.result={actual,correct:actual===h.pick,homeScore:m.homeScore,awayScore:m.awayScore,checkedAt:new Date().toISOString()};changed=true;}if(changed)saveHistory();}
+function updateProStats(){const checked=predictionHistory.filter(x=>x.result),hits=checked.filter(x=>x.result.correct).length;$('savedCount').textContent=predictionHistory.length;$('checkedCount').textContent=checked.length;$('hitCount').textContent=checked.length?hits:'—';$('accuracy').textContent=checked.length?Math.round(hits/checked.length*100)+'%':'—';}
+function renderHistory(){const rows=[...predictionHistory].sort((a,b)=>new Date(b.savedAt)-new Date(a.savedAt));$('matches').innerHTML=rows.length?rows.map(h=>`<article class="card"><div class="matchtop"><span>${esc(h.league)} · ${fmt(h.date)}</span><span class="tag ${h.result?(h.result.correct?'':'err'):'wait'}">${h.result?(h.result.correct?'Угадано':'Не угадано'):'Ожидает результата'}</span></div><div class="teams"><div class="team">${crest(h.home,h.homeLogo)}${esc(h.home)}</div><div class="score">${h.result?`${h.result.homeScore} : ${h.result.awayScore}`:'VS'}</div><div class="team">${crest(h.away,h.awayLogo)}${esc(h.away)}</div></div><div class="historyResult">Прогноз: <b>${esc(h.pick)}</b> · Уверенность модели: ${Math.round(h.prob*100)}%${h.result?` · Фактически: ${esc(h.result.actual)}`:' · Результат ещё не получен'}</div></article>`).join(''):'<div class="empty">История пока пуста. Прогнозы сохраняются автоматически после загрузки данных и расчёта модели.</div>';}
+function renderAnalysis(){const checked=predictionHistory.filter(x=>x.result),by={};for(const h of checked){const k=h.sport==='football'?'Футбол':h.sport==='hockey'?'Хоккей':'НБА';by[k]??={n:0,w:0};by[k].n++;if(h.result.correct)by[k].w++;}const items=Object.entries(by);$('matches').innerHTML=`<div class="panel"><h3>Результаты модели</h3><p class="explain">Точность рассчитывается только по прогнозам, которые были сохранены до матча и затем сопоставлены с фактическим результатом. Это не гарантия будущих результатов.</p><div class="analysisGrid">${items.length?items.map(([k,v])=>`<div class="stat"><small>${k}</small><strong>${Math.round(v.w/v.n*100)}%</strong><div class="note">${v.w} из ${v.n} прогнозов</div><div class="barline"><i style="width:${v.w/v.n*100}%"></i></div></div>`).join(''):'<div class="empty">Пока недостаточно проверенных прогнозов для статистики.</div>'}</div><div class="historyResult">Всего сохранено: ${predictionHistory.length} · Проверено: ${checked.length} · Угадано: ${checked.filter(x=>x.result.correct).length}</div><p class="explain">История хранится локально в этом браузере. При очистке данных браузера она может быть удалена и не синхронизируется автоматически между устройствами.</p></div>`;}
+function setView(view){state.view=view;document.querySelectorAll('.viewTab').forEach(b=>b.classList.toggle('active',b.dataset.view===view));const titles={upcoming:'Предстоящие матчи',completed:'Завершённые матчи',history:'История прогнозов',best:'Лучшие прогнозы дня',analysis:'Анализ и статистика'};$('viewHeading').textContent=titles[view]||titles.upcoming;$('period').value=view==='completed'?'completed':'upcoming';$('period').style.display=(view==='history'||view==='analysis')?'none':'';$('sport').style.display=(view==='history'||view==='analysis')?'none':'';$('league').style.display=(view==='history'||view==='analysis')?'none':'';if(view==='history')renderHistory();else if(view==='analysis')renderAnalysis();else render();}
 function render(){
-  if($('period').value==='history'){renderHistory();return;}
-  const sport = $('sport').value, league = $('league').value;
+  const sport = $('sport').value, period = state.view==='completed'?'completed':'upcoming', league = $('league').value;
   const now = Date.now();
-  const list = state.matches.filter(m => !m.finished && (sport==='all'||m.sport===sport) && (league==='all'||m.leagueCode===league) && !m.live && (!m.date||new Date(m.date).getTime()>=now));
+  let list = state.matches.filter(m => (sport==='all'||m.sport===sport) && (league==='all'||m.leagueCode===league) &&
+    (period==='upcoming'&&!m.finished&&!m.live&&(!m.date||new Date(m.date).getTime()>=now) || period==='completed'&&m.finished));
+  if(state.view==='best') list=list.filter(m=>{const p=getPrediction(m);return p&&p.prob>=.60;}).sort((a,b)=>(getPrediction(b)?.prob||0)-(getPrediction(a)?.prob||0)).slice(0,12);
   $('matchCount').textContent = list.length;
   if(!list.length){$('matches').innerHTML='<div class="empty">По выбранным фильтрам матчей нет. Попробуй другой вид спорта или период.</div>';return;}
   $('matches').innerHTML = list.sort((a,b)=>(new Date(a.date||0))-(new Date(b.date||0))).map(m=>{
     const score = (m.homeScore!==null && m.awayScore!==null) ? `<div class="score">${esc(m.homeScore)} : ${esc(m.awayScore)}</div>` : '<div class="vs">VS</div>';
-    return `<article class="card"><div class="matchtop"><span>${esc(m.league)} · ${esc(m.source)}</span><span class="tag ${m.live?'':'wait'}">${statusText(m)}</span></div><div class="teams"><div class="team">${crest(m.home,m.homeLogo)}${esc(m.home)}</div>${score}<div class="team">${crest(m.away,m.awayLogo)}${esc(m.away)}</div></div><div class="meta">${fmt(m.date)}${m.detail?' · '+esc(m.detail):''}</div>${makePrediction(m)}</article>`;
+    return `<article class="card"><div class="matchtop"><span>${esc(m.league)} · ${esc(m.source)}</span><span class="tag ${m.live?'':'wait'}">${statusText(m)}</span></div><div class="teams"><div class="team">${crest(m.home,m.homeLogo)}${esc(m.home)}</div>${score}<div class="team">${crest(m.away,m.awayLogo)}${esc(m.away)}</div></div><div class="meta">${fmt(m.date)}${m.detail?' · '+esc(m.detail):''}</div>${makePrediction(m)}${(()=>{const p=getPrediction(m);return p?`<div class="historyResult">Выбор модели: <b>${esc(p.pick)}</b> · Уверенность: ${Math.round(p.prob*100)}% · ${esc(p.method)}</div>`:''})()}</article>`;
   }).join('');
 }
 function setSource(s, ok, detail=''){
@@ -240,7 +183,7 @@ function setSource(s, ok, detail=''){
 }
 async function fetchJson(url, options={}){
   const controller = new AbortController();
-  const timer = setTimeout(()=>controller.abort(),12000);
+  const timer = setTimeout(()=>controller.abort(),22000);
   try{
     const r=await fetch(url,{...options,signal:controller.signal,headers:{'Accept':'application/json',...(options.headers||{})}});
     if(!r.ok) throw new Error('HTTP '+r.status);
@@ -290,7 +233,7 @@ async function loadFootball(){
       const finished=!!type.completed;
       const live=type.state==='in';
       const logo=t=>t.team?.logo||t.team?.logos?.[0]?.href||'';
-      rows.push({id:'football:'+result.league.code+':'+e.id,sport:'football',league:result.league.name,leagueCode:result.league.code,source:'ESPN',
+      rows.push({sport:'football',league:result.league.name,leagueCode:result.league.code,source:'ESPN',
         home:h.team?.displayName||h.team?.name||'Хозяева',away:a.team?.displayName||a.team?.name||'Гости',
         homeLogo:logo(h),awayLogo:logo(a),date:e.date,
         homeScore:h.score!=null?Number(h.score):null,awayScore:a.score!=null?Number(a.score):null,
@@ -305,7 +248,7 @@ async function loadHockey(){
   const games=packs.flatMap(x=>x.games||[]),unique=new Map(games.map(g=>[g.id||g.gameId,g]));
   return [...unique.values()].map(g=>{
     const h=g.homeTeam||{},a=g.awayTeam||{},code=g.gameState||'';
-    return {id:'nhl:'+String(g.id||g.gameId),sport:'hockey',league:'НХЛ',leagueCode:'NHL',source:'NHL',home:h.placeName?.default||h.name?.default||h.abbrev||'Хозяева',
+    return {sport:'hockey',league:'НХЛ',leagueCode:'NHL',source:'NHL',home:h.placeName?.default||h.name?.default||h.abbrev||'Хозяева',
       away:a.placeName?.default||a.name?.default||a.abbrev||'Гости',homeLogo:h.logo||'',awayLogo:a.logo||'',date:g.startTimeUTC,
       homeScore:Number.isFinite(Number(h.score))?Number(h.score):null,awayScore:Number.isFinite(Number(a.score))?Number(a.score):null,
       finished:['OFF','FINAL'].includes(code),live:['LIVE','CRIT'].includes(code),detail:code};
@@ -313,7 +256,7 @@ async function loadHockey(){
 }
 async function loadKHL(){
   const seasonEnd=new Date().getMonth()>=6?new Date().getFullYear()+1:new Date().getFullYear();
-  const pages=await Promise.all(Array.from({length:8},(_,i)=>fetchJson(`https://khl.api.webcaster.pro/api/khl_mobile/events_v2.json?season=${seasonEnd}&stage=regular&page=${i+1}&locale=ru`)));
+  const pages=await Promise.all(Array.from({length:4},(_,i)=>fetchJson(`https://khl.api.webcaster.pro/api/khl_mobile/events_v2.json?season=${seasonEnd}&stage=regular&page=${i+1}&locale=ru`)));
   let rows=pages.flatMap(data=>{
     let part=data.events||data.data?.events||data.data||data.items||[];
     if(!Array.isArray(part)&&part&&typeof part==='object')part=Object.values(part).find(Array.isArray)||[];
@@ -325,7 +268,7 @@ async function loadKHL(){
   return rows.map(g=>{
     const score=String(g.score||'').split(':').map(Number),finished=g.game_state_key==='finished'||(score.length===2&&score.every(Number.isFinite)&&!!g.end_at);
     const date=g.event_start_at||g.start_at||g.start_at_day;
-    return {id:'khl:'+String(g.id||g.event_id||g.khl_id||g.match_id),sport:'hockey',league:'КХЛ',leagueCode:'KHL',source:'КХЛ',home:g.team_a_name||g.team_a?.name||'Хозяева',
+    return {sport:'hockey',league:'КХЛ',leagueCode:'KHL',source:'КХЛ',home:g.team_a_name||g.team_a?.name||'Хозяева',
       away:g.team_b_name||g.team_b?.name||'Гости',homeLogo:g.team_a_image||g.team_a?.image||'',awayLogo:g.team_b_image||g.team_b?.image||'',
       date:date?(Number(date)>1e12?new Date(Number(date)).toISOString():new Date(Number(date)*1000).toISOString()):null,
       homeScore:score.length===2&&score.every(Number.isFinite)?score[0]:null,awayScore:score.length===2&&score.every(Number.isFinite)?score[1]:null,
@@ -340,7 +283,7 @@ async function loadBasketball(){
     const comp=e.competitions?.[0],teams=comp?.competitors||[];
     const h=teams.find(t=>t.homeAway==='home')||teams[0]||{},a=teams.find(t=>t.homeAway==='away')||teams[1]||{};
     const type=comp?.status?.type||e.status?.type||{};
-    return {id:'nba:'+e.id,sport:'basketball',league:'НБА',leagueCode:'NBA',source:'ESPN',home:h.team?.displayName||'Хозяева',
+    return {sport:'basketball',league:'НБА',leagueCode:'NBA',source:'ESPN',home:h.team?.displayName||'Хозяева',
       away:a.team?.displayName||'Гости',homeLogo:h.team?.logo||h.team?.logos?.[0]?.href||'',
       awayLogo:a.team?.logo||a.team?.logos?.[0]?.href||'',date:e.date,
       homeScore:h.score!=null?Number(h.score):null,awayScore:a.score!=null?Number(a.score):null,
@@ -359,12 +302,12 @@ async function refresh(){
       const rows=await fn();state.matches.push(...rows);setSource(sport,true);
     }catch(e){setSource(sport,false,e.name==='AbortError'?'тайм-аут':e.message.slice(0,32));}
   }));
-  capturePredictions();
+  snapshotPredictions();settleHistory();updateProStats();
   $('sourceCount').textContent=Object.values(state.available).filter(Boolean).length+'/4';
   $('updatedAt').textContent=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
   $('systemStatus').textContent=state.matches.length?'● Данные обновлены':'● Источники временно недоступны';
   $('systemStatus').style.color=state.matches.length?'var(--green)':'var(--yellow)';
-  render();btn.disabled=false;btn.textContent='Обновить данные';
+  if(state.view==='history')renderHistory();else if(state.view==='analysis')renderAnalysis();else render();btn.disabled=false;btn.textContent='Обновить данные';
 }
 const leagueOptions = {
   all: [
@@ -385,6 +328,8 @@ function updateLeagueOptions(){
 $('sport').addEventListener('change',()=>{updateLeagueOptions();render();});
 $('league').addEventListener('change',render);
 $('period').addEventListener('change',render);
+document.querySelectorAll('.viewTab').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+setView('upcoming');updateProStats();
 $('refresh').addEventListener('click',refresh);
 refresh();
 </script>

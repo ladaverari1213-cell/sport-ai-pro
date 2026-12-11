@@ -16,14 +16,12 @@ h1{font-size:19px;letter-spacing:1px;margin:0}.sub{color:var(--muted);font-size:
 .toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:28px 0 14px}.toolbar h3{margin:0;font-size:20px}.filters{display:flex;gap:8px;flex-wrap:wrap}
 select,button{background:#102138;color:var(--text);border:1px solid #29415e;border-radius:10px;padding:10px 13px;font:inherit}
 button{cursor:pointer}button:hover{border-color:var(--blue)}button:disabled{opacity:.55;cursor:wait}
-.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.card{padding:18px}.matchtop{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:12px;margin-bottom:16px}.teams{display:flex;align-items:center;justify-content:space-between;gap:10px}.team{flex:1;text-align:center;font-weight:700}.crest{width:52px;height:52px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;background:#142b45;border:1px solid #31516f;font-size:19px;overflow:hidden;position:relative}.crest img{width:82%;height:82%;object-fit:contain;display:block}.crest.has-logo{background:#f5f7fb;border-color:#d6e0ec}.crest .initials{display:block}.crest.has-logo .initials{display:none}.vs{color:var(--muted);font-size:12px}.score{font-size:22px;font-weight:800;color:var(--cyan);white-space:nowrap}.meta{color:var(--muted);font-size:12px;margin-top:12px}.tag{font-size:11px;border-radius:30px;padding:5px 9px;background:#12352d;color:#8cf0c5;white-space:nowrap}.tag.wait{background:#332a14;color:#ffdc8a}.tag.err{background:#3a1c24;color:#ffaaaa}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.card{padding:18px}.matchtop{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:12px;margin-bottom:16px}.teams{display:flex;align-items:center;justify-content:space-between;gap:10px}.team{flex:1;text-align:center;font-weight:700}.crest{width:54px;height:54px;border-radius:14px;margin:0 auto 8px;display:grid;place-items:center;background:#142b45;border:1px solid #31516f;font-size:19px;overflow:hidden}.crest img{width:100%;height:100%;padding:4px;object-fit:contain;display:block}.crest.has-logo{background:#f5f7fb;border-color:#d6e0ec}.crest .initials{display:block}.crest.has-logo .initials{display:none}.vs{color:var(--muted);font-size:12px}.score{font-size:22px;font-weight:800;color:var(--cyan);white-space:nowrap}.meta{color:var(--muted);font-size:12px;margin-top:12px}.tag{font-size:11px;border-radius:30px;padding:5px 9px;background:#12352d;color:#8cf0c5;white-space:nowrap}.tag.wait{background:#332a14;color:#ffdc8a}.tag.err{background:#3a1c24;color:#ffaaaa}
 .explain{color:var(--muted);font-size:12px;margin:12px 0 0}.section{display:grid;grid-template-columns:1.3fr .7fr;gap:14px;margin-top:18px}.panel{padding:18px}.panel h3{margin:0 0 12px}.source-list{display:grid;gap:10px}.source{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:8px 0;font-size:13px}.source:last-child{border:0}.source span:last-child{color:var(--muted);text-align:right}
 .notice{border:1px solid #59451d;background:#211b0d;color:#e8d39b;border-radius:12px;padding:12px 14px;font-size:12px;margin-top:20px}
 footer{padding:25px 0;color:#6f849d;font-size:12px;text-align:center}a{color:#69bdff}
 .empty{grid-column:1/-1;text-align:center;padding:30px;color:var(--muted);border:1px dashed #29415e;border-radius:16px}
 @media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.cards,.section{grid-template-columns:1fr}.wrap{padding:16px}.hero{padding-top:26px}.stat strong{font-size:22px}.top{align-items:flex-start;flex-direction:column}}
-
-.prediction-wrap{margin-top:22px}.prediction-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.prediction-head h3{margin:0;font-size:20px}.prediction-card{background:linear-gradient(145deg,#101d2e,#0a1422);border:1px solid #1d3048;border-radius:16px;padding:16px}.prediction-card h4{margin:0 0 10px;font-size:15px}.prediction-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.prob{background:#0b1727;border:1px solid #203751;border-radius:11px;padding:10px;text-align:center}.prob small{display:block;color:#91a5bd;font-size:11px}.prob strong{font-size:21px;color:#32e0d0}.prediction-meta{font-size:12px;color:#91a5bd;margin-top:10px}.confidence{display:inline-block;border-radius:20px;padding:4px 8px;font-size:11px;background:#332a14;color:#ffdc8a}.confidence.mid{background:#12352d;color:#8cf0c5}.prediction-score{font-size:12px;color:#91a5bd;margin-top:9px}@media(max-width:760px){.prediction-grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
@@ -35,7 +33,7 @@ footer{padding:25px 0;color:#6f849d;font-size:12px;text-align:center}a{color:#69
 <section class="hero">
   <div class="eyebrow">АНАЛИТИКА • СТАТИСТИКА • СПОРТИВНЫЕ ДАННЫЕ</div>
   <h2>Спорт. Данные.<br><span style="color:#42b5ff">Интеллект.</span></h2>
-  <p>Актуальные матчи из открытых источников. Показывает матчи и экспериментальные вероятности для футбола на основе последних результатов. Модель требует проверки на истории.</p>
+  <p>Актуальные матчи из открытых источников. На этом этапе сайт показывает расписание и результаты; прогнозы появятся только после разработки и проверки модели.</p>
 </section>
 <section class="stats">
   <div class="stat"><small>Матчей загружено</small><strong id="matchCount">—</strong><div class="note">Из выбранного источника</div></div>
@@ -52,15 +50,6 @@ footer{padding:25px 0;color:#6f849d;font-size:12px;text-align:center}a{color:#69
   </div>
 </div>
 <div class="cards" id="matches"><div class="empty">Нажми «Обновить данные», чтобы загрузить матчи из открытых источников.</div></div>
-
-<section class="prediction-wrap">
-  <div class="prediction-head">
-    <h3>Футбольные прогнозы · Бундеслига</h3>
-    <span class="sub">Расчёт по последним результатам команд</span>
-  </div>
-  <div id="predictions" class="cards"><div class="empty">Загрузка матчей для расчёта прогнозов…</div></div>
-  <div class="notice">Прогнозы — экспериментальная статистическая оценка, а не гарантированный результат и не рекомендация для ставок. Модель использует до 5 последних завершённых матчей каждой команды из загруженной Бундеслиги. При малом количестве истории вероятность может быть неточной.</div>
-</section>
 <div class="section">
   <div class="panel"><h3>Подключённые источники</h3><div class="source-list">
     <div class="source"><span>Футбол — OpenLigaDB</span><span id="footballSource">Ожидание</span></div>
@@ -161,73 +150,6 @@ async function loadBasketball(){
       finished:!!type.completed,live:type.state==='in',detail:type.shortDetail||type.description||''};
   });
 }
-
-function poisson(k, lambda){
-  let p=Math.exp(-lambda);
-  for(let i=1;i<=k;i++) p*=lambda/i;
-  return p;
-}
-function getTeamRecent(team, beforeDate){
-  const cutoff=beforeDate?new Date(beforeDate).getTime():Infinity;
-  return state.matches.filter(m=>m.sport==='football'&&m.finished&&m.homeScore!==null&&m.awayScore!==null&&
-    (m.home===team||m.away===team)&&new Date(m.date||0).getTime()<cutoff)
-    .sort((a,b)=>new Date(b.date||0)-new Date(a.date||0)).slice(0,5);
-}
-function predictFootball(match){
-  const prior=state.matches.filter(m=>m.sport==='football'&&m.finished&&m.homeScore!==null&&m.awayScore!==null&&
-    (!match.date||new Date(m.date||0)<new Date(match.date)));
-  if(prior.length<8) return null;
-  const avgHome=prior.reduce((a,m)=>a+Number(m.homeScore),0)/prior.length;
-  const avgAway=prior.reduce((a,m)=>a+Number(m.awayScore),0)/prior.length;
-  const leagueHome=Math.max(0.7,Math.min(2.8,avgHome));
-  const leagueAway=Math.max(0.5,Math.min(2.5,avgAway));
-  const h=getTeamRecent(match.home,match.date), a=getTeamRecent(match.away,match.date);
-  if(h.length<3||a.length<3) return null;
-  const stats=(rows,team)=> {
-    let gf=0,ga=0;
-    rows.forEach(m=>{
-      if(m.home===team){gf+=Number(m.homeScore);ga+=Number(m.awayScore);}
-      else{gf+=Number(m.awayScore);ga+=Number(m.homeScore);}
-    });
-    return {gf:gf/rows.length,ga:ga/rows.length,n:rows.length};
-  };
-  const hs=stats(h,match.home), as=stats(a,match.away);
-  const base=(leagueHome+leagueAway)/2;
-  const attackH=0.65*(hs.gf/base)+0.35;
-  const defendA=0.65*(as.ga/base)+0.35;
-  const attackA=0.65*(as.gf/base)+0.35;
-  const defendH=0.65*(hs.ga/base)+0.35;
-  const lambdaH=Math.max(0.15,Math.min(4.0,leagueHome*attackH*defendA));
-  const lambdaA=Math.max(0.15,Math.min(4.0,leagueAway*attackA*defendH));
-  let home=0,draw=0,away=0,best={p:-1,h:0,a:0};
-  for(let i=0;i<=7;i++) for(let j=0;j<=7;j++){
-    const p=poisson(i,lambdaH)*poisson(j,lambdaA);
-    if(i>j)home+=p;else if(i===j)draw+=p;else away+=p;
-    if(p>best.p)best={p,h:i,a:j};
-  }
-  const total=home+draw+away;
-  return {home:home/total,draw:draw/total,away:away/total,
-    score:`${best.h}:${best.a}`,nH:hs.length,nA:as.length,lambdaH,lambdaA};
-}
-function renderPredictions(){
-  const target=$('predictions');
-  if(!target) return;
-  const upcoming=state.matches.filter(m=>m.sport==='football'&&!m.finished&&!m.live)
-    .sort((a,b)=>new Date(a.date||0)-new Date(b.date||0));
-  if(!upcoming.length){
-    target.innerHTML='<div class="empty">Сейчас нет предстоящих матчей Бундеслиги для прогноза. Обнови данные позже.</div>';
-    return;
-  }
-  const cards=upcoming.map(m=>{
-    const p=predictFootball(m);
-    if(!p) return `<article class="prediction-card"><div class="teams"><div class="team">${crest(m.home,m.homeLogo)}${esc(m.home)}</div><div class="vs">—</div><div class="team">${crest(m.away,m.awayLogo)}${esc(m.away)}</div></div><span class="confidence">Недостаточно истории</span><div class="prediction-meta">Для расчёта нужно минимум 3 завершённых матча у каждой команды и 8 матчей лиги.</div><div class="prediction-meta">${fmt(m.date)}</div></article>`;
-    const pct=x=>Math.round(x*100)+'%';
-    const level=Math.min(p.nH,p.nA)>=5?'mid':'';
-    return `<article class="prediction-card"><div class="matchtop"><span>Бундеслига · OpenLigaDB</span><span class="confidence ${level}">${level?'Средняя база':'Ограниченная база'}</span></div><div class="teams"><div class="team">${crest(m.home,m.homeLogo)}${esc(m.home)}</div><div class="vs">—</div><div class="team">${crest(m.away,m.awayLogo)}${esc(m.away)}</div></div><div class="prediction-grid"><div class="prob"><small>Победа хозяев</small><strong>${pct(p.home)}</strong></div><div class="prob"><small>Ничья</small><strong>${pct(p.draw)}</strong></div><div class="prob"><small>Победа гостей</small><strong>${pct(p.away)}</strong></div></div><div class="prediction-score">Расчётный счёт: ${p.score} · ожидаемые голы: ${p.lambdaH.toFixed(2)} : ${p.lambdaA.toFixed(2)}</div><div class="prediction-meta">История: ${p.nH} матчей у хозяев / ${p.nA} у гостей · ${fmt(m.date)}</div></article>`;
-  });
-  target.innerHTML=cards.join('');
-}
-
 async function refresh(){
   const btn=$('refresh');btn.disabled=true;btn.textContent='Загрузка…';
   $('systemStatus').textContent='● Проверяем источники';
@@ -244,7 +166,7 @@ async function refresh(){
   $('updatedAt').textContent=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
   $('systemStatus').textContent=state.matches.length?'● Данные обновлены':'● Источники временно недоступны';
   $('systemStatus').style.color=state.matches.length?'var(--green)':'var(--yellow)';
-  render();renderPredictions();btn.disabled=false;btn.textContent='Обновить данные';
+  render();btn.disabled=false;btn.textContent='Обновить данные';
 }
 $('sport').addEventListener('change',render);
 $('period').addEventListener('change',render);

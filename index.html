@@ -14,7 +14,7 @@ h1{font-size:19px;letter-spacing:1px;margin:0}.sub{color:var(--muted);font-size:
 .hero{padding:34px 0 24px}.eyebrow{color:var(--cyan);font-size:12px;font-weight:700;letter-spacing:2px}.hero h2{font-size:clamp(28px,5vw,46px);line-height:1.08;margin:10px 0}.hero p{color:var(--muted);max-width:700px;margin:0}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}.stat,.card,.panel{background:linear-gradient(145deg,#101d2e,#0a1422);border:1px solid var(--line);border-radius:16px}.stat{padding:16px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:25px;margin-top:5px}.stat .note{font-size:11px;color:var(--muted)}
 .toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:28px 0 14px}.toolbar h3{margin:0;font-size:20px}.filters{display:flex;gap:8px;flex-wrap:wrap}
-select,button{background:#102138;color:var(--text);border:1px solid #29415e;border-radius:10px;padding:10px 13px;font:inherit}
+select,button,input[type="date"]{background:#102138;color:var(--text);border:1px solid #29415e;border-radius:10px;padding:10px 13px;font:inherit}
 button{cursor:pointer}button:hover{border-color:var(--blue)}button:disabled{opacity:.55;cursor:wait}
 .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.card{padding:18px}.matchtop{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:12px;margin-bottom:16px}.teams{display:flex;align-items:center;justify-content:space-between;gap:10px}.team{flex:1;text-align:center;font-weight:700}.crest{width:54px;height:54px;border-radius:14px;margin:0 auto 8px;display:grid;place-items:center;background:#142b45;border:1px solid #31516f;font-size:19px;overflow:hidden}.crest img{width:100%;height:100%;padding:4px;object-fit:contain;display:block}.crest.has-logo{background:#f5f7fb;border-color:#d6e0ec}.crest .initials{display:block}.crest.has-logo .initials{display:none}.vs{color:var(--muted);font-size:12px}.score{font-size:22px;font-weight:800;color:var(--cyan);white-space:nowrap}.meta{color:var(--muted);font-size:12px;margin-top:12px}.prediction{margin-top:15px;padding:13px;border:1px solid #24415f;border-radius:12px;background:#0a1727}.prediction h4{margin:0 0 9px;color:#75c5ff;font-size:13px}.predgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.predcell{background:#102138;border-radius:9px;padding:9px}.predcell b{display:block;font-size:11px;color:var(--muted);margin-bottom:4px}.predcell strong{font-size:14px}.prednote{font-size:11px;color:var(--muted);margin-top:9px}.tag{font-size:11px;border-radius:30px;padding:5px 9px;background:#12352d;color:#8cf0c5;white-space:nowrap}.tag.wait{background:#332a14;color:#ffdc8a}.tag.err{background:#3a1c24;color:#ffaaaa}
 .explain{color:var(--muted);font-size:12px;margin:12px 0 0}.section{display:grid;grid-template-columns:1.3fr .7fr;gap:14px;margin-top:18px}.panel{padding:18px}.panel h3{margin:0 0 12px}.source-list{display:grid;gap:10px}.source{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:8px 0;font-size:13px}.source:last-child{border:0}.source span:last-child{color:var(--muted);text-align:right}
@@ -61,6 +61,8 @@ footer{padding:25px 0;color:#6f849d;font-size:12px;text-align:center}a{color:#69
 <optgroup label="Футбол"><option value="eng.1">Английская Премьер-лига</option><option value="esp.1">Испанская Ла Лига</option><option value="ger.1">Немецкая Бундеслига</option><option value="rus.1">Российская Премьер-лига</option><option value="ita.1">Итальянская Серия А</option><option value="fra.1">Французская Лига 1</option><option value="ned.1">Нидерланды — Эредивизи</option><option value="por.1">Португалия — Примейра</option><option value="bel.1">Бельгия — Про-лига</option><option value="tur.1">Турция — Суперлига</option><option value="sco.1">Шотландия — Премьершип</option><option value="uefa.champions">Лига чемпионов УЕФА</option></optgroup>
 <optgroup label="Хоккей"><option value="NHL">НХЛ</option><option value="KHL">КХЛ</option></optgroup><optgroup label="Баскетбол"><option value="NBA">НБА</option></optgroup></select>
     <select id="period" aria-label="Период"><option value="all">Все доступные</option><option value="upcoming">Предстоящие</option><option value="completed">Завершённые</option></select>
+    <label class="dateFilter" style="display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px">Дата <input id="dateFilter" type="date" aria-label="Выбрать дату"></label>
+    <button id="clearDate" type="button">Все даты</button>
     <button id="refresh">Обновить данные</button>
   </div>
 </div>
@@ -158,14 +160,18 @@ function snapshotPredictions(){
  if(predictionHistory.length>1500)predictionHistory=predictionHistory.slice(-1500);saveHistory();
 }
 function settleHistory(){let changed=false;for(const h of predictionHistory){if(h.result||!h.date)continue;const m=state.matches.find(x=>x.leagueCode===h.leagueCode&&x.home===h.home&&x.away===h.away&&x.date===h.date&&x.finished&&Number.isFinite(x.homeScore)&&Number.isFinite(x.awayScore));if(!m)continue;let actual;if(h.sport==='basketball')actual=m.homeScore>m.awayScore?'П1':'П2';else actual=m.homeScore>m.awayScore?'П1':m.homeScore===m.awayScore?'Х':'П2';h.result={actual,correct:actual===h.pick,homeScore:m.homeScore,awayScore:m.awayScore,checkedAt:new Date().toISOString()};changed=true;}if(changed)saveHistory();}
-function updateProStats(){const checked=predictionHistory.filter(x=>x.result),hits=checked.filter(x=>x.result.correct).length;$('savedCount').textContent=predictionHistory.length;$('checkedCount').textContent=checked.length;$('hitCount').textContent=checked.length?hits:'—';$('accuracy').textContent=checked.length?Math.round(hits/checked.length*100)+'%':'—';}
-function renderHistory(){const rows=[...predictionHistory].sort((a,b)=>new Date(b.savedAt)-new Date(a.savedAt));$('matches').innerHTML=rows.length?rows.map(h=>`<article class="card"><div class="matchtop"><span>${esc(h.league)} · ${fmt(h.date)}</span><span class="tag ${h.result?(h.result.correct?'':'err'):'wait'}">${h.result?(h.result.correct?'Угадано':'Не угадано'):'Ожидает результата'}</span></div><div class="teams"><div class="team">${crest(h.home,h.homeLogo)}${esc(h.home)}</div><div class="score">${h.result?`${h.result.homeScore} : ${h.result.awayScore}`:'VS'}</div><div class="team">${crest(h.away,h.awayLogo)}${esc(h.away)}</div></div><div class="historyResult">Прогноз: <b>${esc(h.pick)}</b> · Уверенность модели: ${Math.round(h.prob*100)}%${h.result?` · Фактически: ${esc(h.result.actual)}`:' · Результат ещё не получен'}</div></article>`).join(''):'<div class="empty">История пока пуста. Прогнозы сохраняются автоматически после загрузки данных и расчёта модели.</div>';}
-function renderAnalysis(){const checked=predictionHistory.filter(x=>x.result),by={};for(const h of checked){const k=h.sport==='football'?'Футбол':h.sport==='hockey'?'Хоккей':'НБА';by[k]??={n:0,w:0};by[k].n++;if(h.result.correct)by[k].w++;}const items=Object.entries(by);$('matches').innerHTML=`<div class="panel"><h3>Результаты модели</h3><p class="explain">Точность рассчитывается только по прогнозам, которые были сохранены до матча и затем сопоставлены с фактическим результатом. Это не гарантия будущих результатов.</p><div class="analysisGrid">${items.length?items.map(([k,v])=>`<div class="stat"><small>${k}</small><strong>${Math.round(v.w/v.n*100)}%</strong><div class="note">${v.w} из ${v.n} прогнозов</div><div class="barline"><i style="width:${v.w/v.n*100}%"></i></div></div>`).join(''):'<div class="empty">Пока недостаточно проверенных прогнозов для статистики.</div>'}</div><div class="historyResult">Всего сохранено: ${predictionHistory.length} · Проверено: ${checked.length} · Угадано: ${checked.filter(x=>x.result.correct).length}</div><p class="explain">История хранится локально в этом браузере. При очистке данных браузера она может быть удалена и не синхронизируется автоматически между устройствами.</p></div>`;}
-function setView(view){state.view=view;document.querySelectorAll('.viewTab').forEach(b=>b.classList.toggle('active',b.dataset.view===view));const titles={upcoming:'Предстоящие матчи',completed:'Завершённые матчи',history:'История прогнозов',best:'Лучшие прогнозы дня',analysis:'Анализ и статистика'};$('viewHeading').textContent=titles[view]||titles.upcoming;$('period').value=view==='completed'?'completed':'upcoming';$('period').style.display=(view==='history'||view==='analysis')?'none':'';$('sport').style.display=(view==='history'||view==='analysis')?'none':'';$('league').style.display=(view==='history'||view==='analysis')?'none':'';if(view==='history')renderHistory();else if(view==='analysis')renderAnalysis();else render();}
+function selectedDate(){return $('dateFilter')?.value||'';}
+function historyForSelectedDate(){const d=selectedDate();return d?predictionHistory.filter(x=>dateKey(x.date)===d):predictionHistory;}
+function updateProStats(){const scoped=historyForSelectedDate(),checked=scoped.filter(x=>x.result),hits=checked.filter(x=>x.result.correct).length;$('savedCount').textContent=scoped.length;$('checkedCount').textContent=checked.length;$('hitCount').textContent=checked.length?hits:'—';$('accuracy').textContent=checked.length?Math.round(hits/checked.length*100)+'%':'—';}
+function renderHistory(){const rows=[...historyForSelectedDate()].sort((a,b)=>new Date(b.savedAt)-new Date(a.savedAt));$('matches').innerHTML=rows.length?rows.map(h=>`<article class="card"><div class="matchtop"><span>${esc(h.league)} · ${fmt(h.date)}</span><span class="tag ${h.result?(h.result.correct?'':'err'):'wait'}">${h.result?(h.result.correct?'Угадано':'Не угадано'):'Ожидает результата'}</span></div><div class="teams"><div class="team">${crest(h.home,h.homeLogo)}${esc(h.home)}</div><div class="score">${h.result?`${h.result.homeScore} : ${h.result.awayScore}`:'VS'}</div><div class="team">${crest(h.away,h.awayLogo)}${esc(h.away)}</div></div><div class="historyResult">Прогноз: <b>${esc(h.pick)}</b> · Уверенность модели: ${Math.round(h.prob*100)}%${h.result?` · Фактически: ${esc(h.result.actual)}`:' · Результат ещё не получен'}</div></article>`).join(''):'<div class="empty">История пока пуста. Прогнозы сохраняются автоматически после загрузки данных и расчёта модели.</div>';}
+function renderAnalysis(){const scoped=historyForSelectedDate(),checked=scoped.filter(x=>x.result),by={};for(const h of checked){const k=h.sport==='football'?'Футбол':h.sport==='hockey'?'Хоккей':'НБА';by[k]??={n:0,w:0};by[k].n++;if(h.result.correct)by[k].w++;}const items=Object.entries(by);$('matches').innerHTML=`<div class="panel"><h3>Результаты модели</h3><p class="explain">Точность рассчитывается только по прогнозам, которые были сохранены до матча и затем сопоставлены с фактическим результатом. Это не гарантия будущих результатов.</p><div class="analysisGrid">${items.length?items.map(([k,v])=>`<div class="stat"><small>${k}</small><strong>${Math.round(v.w/v.n*100)}%</strong><div class="note">${v.w} из ${v.n} прогнозов</div><div class="barline"><i style="width:${v.w/v.n*100}%"></i></div></div>`).join(''):'<div class="empty">Пока недостаточно проверенных прогнозов для статистики.</div>'}</div><div class="historyResult">Всего сохранено: ${scoped.length} · Проверено: ${checked.length} · Угадано: ${checked.filter(x=>x.result.correct).length}</div><p class="explain">История хранится локально в этом браузере. При очистке данных браузера она может быть удалена и не синхронизируется автоматически между устройствами.</p></div>`;}
+function setView(view){state.view=view;document.querySelectorAll('.viewTab').forEach(b=>b.classList.toggle('active',b.dataset.view===view));const titles={upcoming:'Предстоящие матчи',completed:'Завершённые матчи',history:'История прогнозов',best:'Лучшие прогнозы дня',analysis:'Анализ и статистика'};$('viewHeading').textContent=titles[view]||titles.upcoming;$('period').value=view==='completed'?'completed':'upcoming';$('period').style.display=(view==='history'||view==='analysis')?'none':'';$('sport').style.display=(view==='history'||view==='analysis')?'none':'';$('league').style.display=(view==='history'||view==='analysis')?'none':'';if(view==='history')renderHistory();else if(view==='analysis')renderAnalysis();else render();updateProStats();}
 function render(){
   const sport = $('sport').value, period = state.view==='completed'?'completed':'upcoming', league = $('league').value;
   const now = Date.now();
+  const chosenDate=selectedDate();
   let list = state.matches.filter(m => (sport==='all'||m.sport===sport) && (league==='all'||m.leagueCode===league) &&
+    (!chosenDate || dateKey(m.date)===chosenDate) &&
     (period==='upcoming'&&!m.finished&&!m.live&&(!m.date||new Date(m.date).getTime()>=now) || period==='completed'&&m.finished));
   if(state.view==='best') list=list.filter(m=>{const p=getPrediction(m);return p&&p.prob>=.60;}).sort((a,b)=>(getPrediction(b)?.prob||0)-(getPrediction(a)?.prob||0)).slice(0,12);
   $('matchCount').textContent = list.length;
@@ -189,6 +195,30 @@ async function fetchJson(url, options={}){
     if(!r.ok) throw new Error('HTTP '+r.status);
     return await r.json();
   } finally {clearTimeout(timer);}
+}
+function parseNumericScore(value){
+  if(value===null||value===undefined||value==='')return null;
+  if(typeof value==='object'){
+    const candidate=value.value??value.displayValue??value.score??value.goals;
+    return parseNumericScore(candidate);
+  }
+  const n=Number(String(value).replace(',', '.').trim());
+  return Number.isFinite(n)?n:null;
+}
+function parseScorePair(value){
+  if(value===null||value===undefined)return [null,null];
+  const match=String(value).match(/(\d+)\s*[:：–—-]\s*(\d+)/);
+  return match?[Number(match[1]),Number(match[2])]:[null,null];
+}
+function getTeamScore(team){
+  const direct=parseNumericScore(team?.score);
+  if(direct!==null)return direct;
+  const lines=team?.linescores;
+  if(Array.isArray(lines)&&lines.length){
+    const values=lines.map(x=>parseNumericScore(x?.value??x?.displayValue??x)).filter(x=>x!==null);
+    if(values.length)return values.reduce((a,b)=>a+b,0);
+  }
+  return null;
 }
 async function loadFootball(){
   // ESPN больше не принимает диапазоны дат YYYYMMDD-YYYYMMDD.
@@ -236,7 +266,7 @@ async function loadFootball(){
       rows.push({sport:'football',league:result.league.name,leagueCode:result.league.code,source:'ESPN',
         home:h.team?.displayName||h.team?.name||'Хозяева',away:a.team?.displayName||a.team?.name||'Гости',
         homeLogo:logo(h),awayLogo:logo(a),date:e.date,
-        homeScore:h.score!=null?Number(h.score):null,awayScore:a.score!=null?Number(a.score):null,
+        homeScore:getTeamScore(h),awayScore:getTeamScore(a),
         finished,live,detail:type.shortDetail||type.description||''});
     }
   }
@@ -250,8 +280,8 @@ async function loadHockey(){
     const h=g.homeTeam||{},a=g.awayTeam||{},code=g.gameState||'';
     return {sport:'hockey',league:'НХЛ',leagueCode:'NHL',source:'NHL',home:h.placeName?.default||h.name?.default||h.abbrev||'Хозяева',
       away:a.placeName?.default||a.name?.default||a.abbrev||'Гости',homeLogo:h.logo||'',awayLogo:a.logo||'',date:g.startTimeUTC,
-      homeScore:Number.isFinite(Number(h.score))?Number(h.score):null,awayScore:Number.isFinite(Number(a.score))?Number(a.score):null,
-      finished:['OFF','FINAL'].includes(code),live:['LIVE','CRIT'].includes(code),detail:code};
+      homeScore:parseNumericScore(h.score),awayScore:parseNumericScore(a.score),
+      finished:['OFF','FINAL','COMPLETED'].includes(String(code).toUpperCase()),live:['LIVE','CRIT'].includes(String(code).toUpperCase()),detail:code};
   });
 }
 async function loadKHL(){
@@ -266,12 +296,12 @@ async function loadKHL(){
   rows=[...unique.values()];
   if(!rows.length)throw new Error('Пустой ответ КХЛ');
   return rows.map(g=>{
-    const score=String(g.score||'').split(':').map(Number),finished=g.game_state_key==='finished'||(score.length===2&&score.every(Number.isFinite)&&!!g.end_at);
+    const score=parseScorePair(g.score||g.result||g.score_text),hs=parseNumericScore(g.team_a_score??g.score_a??g.team_a_goals)??score[0],as=parseNumericScore(g.team_b_score??g.score_b??g.team_b_goals)??score[1],finished=String(g.game_state_key||g.status||'').toLowerCase()==='finished'||(hs!==null&&as!==null&&!!(g.end_at||g.end_time||g.finished_at));
     const date=g.event_start_at||g.start_at||g.start_at_day;
     return {sport:'hockey',league:'КХЛ',leagueCode:'KHL',source:'КХЛ',home:g.team_a_name||g.team_a?.name||'Хозяева',
       away:g.team_b_name||g.team_b?.name||'Гости',homeLogo:g.team_a_image||g.team_a?.image||'',awayLogo:g.team_b_image||g.team_b?.image||'',
       date:date?(Number(date)>1e12?new Date(Number(date)).toISOString():new Date(Number(date)*1000).toISOString()):null,
-      homeScore:score.length===2&&score.every(Number.isFinite)?score[0]:null,awayScore:score.length===2&&score.every(Number.isFinite)?score[1]:null,
+      homeScore:hs,awayScore:as,
       finished,live:g.game_state_key==='live',detail:g.stage_name||'Регулярный чемпионат'};
   });
 }
@@ -286,7 +316,7 @@ async function loadBasketball(){
     return {sport:'basketball',league:'НБА',leagueCode:'NBA',source:'ESPN',home:h.team?.displayName||'Хозяева',
       away:a.team?.displayName||'Гости',homeLogo:h.team?.logo||h.team?.logos?.[0]?.href||'',
       awayLogo:a.team?.logo||a.team?.logos?.[0]?.href||'',date:e.date,
-      homeScore:h.score!=null?Number(h.score):null,awayScore:a.score!=null?Number(a.score):null,
+      homeScore:getTeamScore(h),awayScore:getTeamScore(a),
       finished:!!type.completed,live:type.state==='in',detail:type.shortDetail||type.description||''};
   });
 }
@@ -328,6 +358,8 @@ function updateLeagueOptions(){
 $('sport').addEventListener('change',()=>{updateLeagueOptions();render();});
 $('league').addEventListener('change',render);
 $('period').addEventListener('change',render);
+$('dateFilter').addEventListener('change',()=>{updateProStats();if(state.view==='history')renderHistory();else if(state.view==='analysis')renderAnalysis();else render();});
+$('clearDate').addEventListener('click',()=>{$('dateFilter').value='';updateProStats();if(state.view==='history')renderHistory();else if(state.view==='analysis')renderAnalysis();else render();});
 document.querySelectorAll('.viewTab').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
 setView('upcoming');updateProStats();
 $('refresh').addEventListener('click',refresh);

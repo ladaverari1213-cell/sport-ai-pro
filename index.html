@@ -24,7 +24,10 @@ footer{padding:25px 0;color:#6f849d;font-size:12px;text-align:center}a{color:#69
 .quickbar{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 14px}.quickbar button{font-size:12px;padding:8px 11px}.quickbar button.active{background:#0d4779;border-color:#238fe1}
 .searchbox{min-width:220px;flex:1;max-width:330px}.favoriteTeam{display:inline-flex;align-items:center;gap:5px;margin-top:5px;background:transparent;border:1px solid #29415e;padding:4px 8px;font-size:11px;color:#a9bdd3}.favoriteTeam.active{color:#ffd76b;border-color:#80652b;background:#2b2412}.favoriteOnly.active{background:#4b3b13;border-color:#b18b2d;color:#ffe08a}
 .compactPick{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border:1px solid #24415f;border-radius:11px;background:#0a1727;font-size:13px}.compactPick strong{color:var(--cyan)}.matchDetails{margin-top:8px;border:1px solid #1d3853;border-radius:11px;padding:9px 11px;background:#0b1625}.matchDetails summary{cursor:pointer;color:#75c5ff;font-size:12px;font-weight:700}.matchDetails[open] summary{margin-bottom:10px}
-@media(max-width:520px){.searchbox{max-width:none;min-width:100%}.filters{width:100%}.filters select{flex:1;min-width:120px}.quickbar button{flex:1}}
+
+.search-row{gap:12px}.search-wrap{position:relative;display:flex;align-items:center;flex:1;max-width:460px;min-width:240px;height:48px;border:1px solid #294766;border-radius:15px;background:linear-gradient(135deg,#10243a,#0b1727);box-shadow:inset 0 1px 0 #ffffff08,0 8px 24px #0003;transition:border-color .2s,box-shadow .2s}.search-wrap:focus-within{border-color:#35aaff;box-shadow:0 0 0 3px #168be52a,0 10px 28px #0004}.search-icon{width:19px;height:19px;margin-left:15px;flex:none;fill:none;stroke:#77a9d4;stroke-width:1.8;stroke-linecap:round}.search-wrap .searchbox{height:100%;min-width:0;max-width:none;flex:1;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;padding:0 10px;color:#eff7ff;font-size:14px}.search-wrap .searchbox::placeholder{color:#8198b2}.search-clear{width:30px;height:30px;margin-right:8px;padding:0;border:0;border-radius:9px;background:#1a3049;color:#9bb4ce;font-size:21px;line-height:1;display:none}.search-wrap.has-value .search-clear{display:block}.search-clear:hover{background:#244766;color:white}.search-suggestions{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 8px);padding:7px;border:1px solid #294766;border-radius:14px;background:#0b1727;box-shadow:0 18px 40px #0009;max-height:300px;overflow:auto}.suggestion{width:100%;display:flex;align-items:center;gap:10px;padding:9px 10px;border:0;border-radius:9px;background:transparent;text-align:left;color:var(--text);font-size:13px}.suggestion:hover{background:#142c45}.suggestion img{width:27px;height:27px;object-fit:contain;background:#f4f7fb;border-radius:7px;padding:2px}.suggestion .suggest-league{margin-left:auto;color:var(--muted);font-size:10px}.suggest-empty{padding:10px;color:var(--muted);font-size:12px}
+
+@media(max-width:520px){.search-wrap{max-width:none;min-width:100%;width:100%}.searchbox{max-width:none;min-width:0}.filters{width:100%}.filters select{flex:1;min-width:120px}.quickbar button{flex:1}}
 @media(max-width:760px){.predgrid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.cards,.section{grid-template-columns:1fr}.wrap{padding:16px}.hero{padding-top:26px}.stat strong{font-size:22px}.top{align-items:flex-start;flex-direction:column}}
 .viewTab.active{background:linear-gradient(120deg,#0879db,#155b88);border-color:#39b8ff}.historyResult{font-size:13px;margin-top:12px;padding:10px;border-radius:10px;background:#102138}.good{color:#75efbd}.bad{color:#ff9b9b}.muted{color:var(--muted)}.analysisGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.barline{height:8px;background:#1a2c42;border-radius:10px;overflow:hidden;margin-top:6px}.barline i{display:block;height:100%;background:linear-gradient(90deg,#1689e8,#32e0d0)}
 @media(max-width:760px){.analysisGrid{grid-template-columns:1fr}.viewTab{flex:1 1 44%}}
@@ -66,8 +69,13 @@ footer{padding:25px 0;color:#6f849d;font-size:12px;text-align:center}a{color:#69
     <button id="clearDate" type="button">Все даты</button>
   </div>
 </div>
-<div class="filters" style="margin:0 0 10px;align-items:center">
-  <input id="matchSearch" class="searchbox" type="search" placeholder="Поиск команды или матча…" aria-label="Поиск команды или матча">
+<div class="filters search-row" style="margin:0 0 10px;align-items:center">
+  <div class="search-wrap">
+    <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+    <input id="matchSearch" class="searchbox" type="search" placeholder="Найти команду или матч" aria-label="Поиск команды или матча" autocomplete="off">
+    <button id="clearSearch" class="search-clear" type="button" aria-label="Очистить поиск" title="Очистить поиск">×</button>
+    <div id="searchSuggestions" class="search-suggestions" hidden></div>
+  </div>
   <button id="favoritesOnly" class="favoriteOnly" type="button" aria-pressed="false">☆ Только избранное</button>
 </div>
 <div class="quickbar" id="quickDates" aria-label="Быстрый выбор даты">
@@ -125,21 +133,76 @@ function poisson(lam,k){let p=Math.exp(-lam);for(let i=1;i<=k;i++)p*=lam/i;retur
 function makePrediction(m){
   if(m.finished||m.live)return '';
   const h=teamForm(m.home,m.leagueCode,m.sport),a=teamForm(m.away,m.leagueCode,m.sport);
-  if(!h||!a)return `<div class="prediction"><h4>Прогноз пока недоступен</h4><div class="prednote">Недостаточно завершённых матчей этой лиги для расчёта формы обеих команд (нужно минимум 5 на каждую).</div></div>`;
-  if(m.sport==='basketball')return makeBasketballPrediction(m,h,a);
-  const isHockey=m.sport==='hockey';
-  const lh=Math.max(.15,Math.min(isHockey?7:4.5,((h.gf+a.ga)/2)*(isHockey?1.04:1.08)));
-  const la=Math.max(.15,Math.min(isHockey?7:4.5,((a.gf+h.ga)/2)*(isHockey?.96:.94)));
-  const totalLine=isHockey?5.5:2.5;
-  const ph=Array.from({length:11},(_,i)=>poisson(lh,i)),pa=Array.from({length:11},(_,i)=>poisson(la,i));
-  let p1=0,px=0,p2=0,over=0,homeMinus=0,awayPlus=0;
-  for(let i=0;i<11;i++)for(let j=0;j<11;j++){const q=ph[i]*pa[j];if(i>j)p1+=q;else if(i===j)px+=q;else p2+=q;if(i+j>=Math.ceil(totalLine))over+=q;if(i-j>=2)homeMinus+=q;if(j-i>=-1)awayPlus+=q;}
-  const pct=x=>Math.round(x*100)+'%';
-  const totalPick=over>=.5?`ТБ ${String(totalLine).replace('.',',')}`:`ТМ ${String(totalLine).replace('.',',')}`;
-  const totalProb=Math.max(over,1-over);
-  const handicapPick=homeMinus>=.5?`Ф1 (-1,5)`:`Ф2 (+1,5)`;
-  const handicapProb=Math.max(homeMinus,1-homeMinus);
-  return `<div class="prediction"><h4>Статистический прогноз · модель Пуассона</h4><div class="predgrid"><div class="predcell"><b>ИСХОД · ${isHockey?"1 / Х / 2 (осн. время)":"П1 / Х / П2"}</b><strong>${pct(p1)} / ${pct(px)} / ${pct(p2)}</strong></div><div class="predcell"><b>ТОТАЛ · ${String(totalLine).replace('.',',')}</b><strong>${totalPick} · ${pct(totalProb)}</strong></div><div class="predcell"><b>ФОРА · 1,5</b><strong>${handicapPick} · ${pct(handicapProb)}</strong></div></div><div class="prednote">Основа: ${h.n} последних матчей ${esc(m.home)} и ${a.n} ${esc(m.away)}. Ожидаемые ${isHockey?'шайбы':'голы'}: ${lh.toFixed(2)} : ${la.toFixed(2)}. Это расчётная вероятность, не проверенная точность и не гарантия.</div></div>`;
+  if(!h||!a)return `<div class="prediction"><h4>Прогнозы пока недоступны</h4><div class="prednote">Недостаточно завершённых матчей для расчёта формы обеих команд (нужно минимум 5 на каждую). Не показываем выдуманные вероятности.</div></div>`;
+  const pct=x=>Math.round(Math.max(0,Math.min(1,x))*100)+'%';
+  const cell=(name,pick,prob)=>`<div class="predcell"><b>${name}</b><strong>${pick} · ${pct(prob)}</strong></div>`;
+  if(m.sport==='basketball'){
+    const he=Math.max(70,Math.min(145,(h.gf+a.ga)/2)),ae=Math.max(70,Math.min(145,(a.gf+h.ga)/2));
+    const margin=he-ae,total=he+ae,logistic=x=>1/(1+Math.exp(-x));
+    const ph=logistic(margin/11.5),spread=4.5,line=Math.round(total/5)*5+.5,pOver=logistic((total-line)/15),pCover=logistic((margin-spread)/12);
+    const halfLine=Math.floor(total*.5)+.5,halfOver=logistic((total*.5-halfLine)/10);
+    const quarterLine=Math.floor(total*.25)+.5,quarterOver=logistic((total*.25-quarterLine)/7);
+    const homeITLine=Math.floor(he)+.5,awayITLine=Math.floor(ae)+.5,homeITProb=logistic((he-homeITLine)/8),awayITProb=logistic((ae-awayITLine)/8);
+    const halfWin=logistic(margin/8.5),quarterWin=logistic(margin/5.5);
+    return `<div class="prediction"><h4>Все прогнозы · НБА</h4><div class="predgrid">
+      ${cell('ПОБЕДИТЕЛЬ',ph>=.5?`П1 · ${esc(m.home)}`:`П2 · ${esc(m.away)}`,Math.max(ph,1-ph))}
+      ${cell('ФОРА · 4,5',pCover>=.5?'Ф1 (-4,5)':'Ф2 (+4,5)',Math.max(pCover,1-pCover))}
+      ${cell('ОБЩИЙ ТОТАЛ · '+String(line).replace('.',','),pOver>=.5?'ТБ':'ТМ',Math.max(pOver,1-pOver))}
+      ${cell('ИНД. ТОТАЛ · '+esc(m.home)+' '+String(homeITLine).replace('.',','),homeITProb>=.5?'БОЛЬШЕ':'МЕНЬШЕ',Math.max(homeITProb,1-homeITProb))}
+      ${cell('ИНД. ТОТАЛ · '+esc(m.away)+' '+String(awayITLine).replace('.',','),awayITProb>=.5?'БОЛЬШЕ':'МЕНЬШЕ',Math.max(awayITProb,1-awayITProb))}
+      ${cell('1-я ПОЛОВИНА · ПОБЕДИТЕЛЬ',halfWin>=.5?'П1':'П2',Math.max(halfWin,1-halfWin))}
+      ${cell('1-я ПОЛОВИНА · ТОТАЛ '+String(halfLine).replace('.',','),halfOver>=.5?'ТБ':'ТМ',Math.max(halfOver,1-halfOver))}
+      ${cell('ТОТАЛ 1-Й ЧЕТВЕРТИ · '+String(quarterLine).replace('.',','),quarterOver>=.5?'ТБ':'ТМ',Math.max(quarterOver,1-quarterOver))}
+      ${cell('ПОБЕДИТЕЛЬ 1-Й ЧЕТВЕРТИ',quarterWin>=.5?'П1':'П2',Math.max(quarterWin,1-quarterWin))}
+    </div><div class="prednote">Расчёт по форме команд: ${h.n} и ${a.n} последних матчей. Показатели половин и четвертей — приближённая оценка от общего темпа, а не отдельная статистика периодов.</div></div>`;
+  }
+  const ice=m.sport==='hockey',lh=Math.max(.15,Math.min(ice?7:4.5,((h.gf+a.ga)/2)*(ice?1.04:1.08))),la=Math.max(.15,Math.min(ice?7:4.5,((a.gf+h.ga)/2)*(ice?.96:.94)));
+  const maxK=ice?12:10,ph=Array.from({length:maxK+1},(_,i)=>poisson(lh,i)),pa=Array.from({length:maxK+1},(_,i)=>poisson(la,i));
+  let p1=0,px=0,p2=0,over=0,btts=0,homeFirst=0,awayFirst=0,scoreRows=[];
+  const totalLine=ice?5.5:2.5;
+  for(let i=0;i<=maxK;i++)for(let j=0;j<=maxK;j++){
+    const q=ph[i]*pa[j];if(i>j)p1+=q;else if(i===j)px+=q;else p2+=q;
+    if(i+j>totalLine)over+=q;if(i>0&&j>0)btts+=q;
+    if(i>j)homeFirst+=q*(lh/(lh+la));else if(j>i)awayFirst+=q*(la/(lh+la));
+    scoreRows.push({i,j,q});
+  }
+  scoreRows.sort((x,y)=>y.q-x.q);
+  const totalProb=Math.max(over,1-over),totalPick=over>=.5?'ТБ':'ТМ',handicapHome=p1+px*.5;
+  const homeIT=1-ph[0],awayIT=1-pa[0],dc1=p1+px,dc2=px+p2,dc12=p1+p2;
+  const halfRate=.45,firstHome=1-Math.exp(-lh*halfRate),firstAway=1-Math.exp(-la*halfRate);
+  const firstTotal=1-Math.exp(-(lh+la)*halfRate)*(1+(lh+la)*halfRate);
+  let markets='';
+  if(!ice){
+    markets+=cell('ДВОЙНОЙ ШАНС 1Х', '1Х', dc1);
+    markets+=cell('ДВОЙНОЙ ШАНС Х2', 'Х2', dc2);
+    markets+=cell('ДВОЙНОЙ ШАНС 12', '12', dc12);
+    markets+=cell('ОБЕ ЗАБЬЮТ',btts>=.5?'ДА':'НЕТ',Math.max(btts,1-btts));
+    const teamLine=ice?2.5:1.5,teamOverHome=1-ph.slice(0,Math.floor(teamLine)+1).reduce((x,y)=>x+y,0),teamOverAway=1-pa.slice(0,Math.floor(teamLine)+1).reduce((x,y)=>x+y,0);
+    markets+=cell('ИНД. ТОТАЛ · '+esc(m.home)+' '+String(teamLine).replace('.',','),teamOverHome>=.5?'БОЛЬШЕ':'МЕНЬШЕ',Math.max(teamOverHome,1-teamOverHome));
+    markets+=cell('ИНД. ТОТАЛ · '+esc(m.away)+' '+String(teamLine).replace('.',','),teamOverAway>=.5?'БОЛЬШЕ':'МЕНЬШЕ',Math.max(teamOverAway,1-teamOverAway));
+    markets+=cell('ГОЛ В 1-М ТАЙМЕ',firstTotal>=.5?'ДА':'НЕТ',Math.max(firstTotal,1-firstTotal));
+    markets+=cell('ТОТАЛ 1-ГО ТАЙМА',firstTotal>=.5?'ТБ 0,5':'ТМ 0,5',Math.max(firstTotal,1-firstTotal));
+    markets+=cell('ПЕРВЫЙ ГОЛ',firstHome>=firstAway?`П1 · ${esc(m.home)}`:`П2 · ${esc(m.away)}`,Math.max(firstHome,firstAway));
+  } else {
+    const firstPeriod=1-Math.exp(-(lh+la)/3)*(1+(lh+la)/3);
+    const periodHome=1-Math.exp(-lh/3),periodAway=1-Math.exp(-la/3);
+    markets+=cell('ПОБЕДИТЕЛЬ С ОВЕРТАЙМОМ',(p1+px*.5)>=(p2+px*.5)?`П1 · ${esc(m.home)}`:`П2 · ${esc(m.away)}`,Math.max(p1+px*.5,p2+px*.5));
+    const teamLine=ice?2.5:1.5,teamOverHome=1-ph.slice(0,Math.floor(teamLine)+1).reduce((x,y)=>x+y,0),teamOverAway=1-pa.slice(0,Math.floor(teamLine)+1).reduce((x,y)=>x+y,0);
+    markets+=cell('ИНД. ТОТАЛ · '+esc(m.home)+' '+String(teamLine).replace('.',','),teamOverHome>=.5?'БОЛЬШЕ':'МЕНЬШЕ',Math.max(teamOverHome,1-teamOverHome));
+    markets+=cell('ИНД. ТОТАЛ · '+esc(m.away)+' '+String(teamLine).replace('.',','),teamOverAway>=.5?'БОЛЬШЕ':'МЕНЬШЕ',Math.max(teamOverAway,1-teamOverAway));
+    markets+=cell('ТОТАЛ 1-ГО ПЕРИОДА',firstPeriod>=.5?'ТБ 0,5':'ТМ 0,5',Math.max(firstPeriod,1-firstPeriod));
+    markets+=cell('ПОБЕДИТЕЛЬ 1-ГО ПЕРИОДА',periodHome>=periodAway?'П1':'П2',Math.max(periodHome,periodAway));
+  }
+  const scoreText=scoreRows.slice(0,3).map(x=>`${x.i}:${x.j} (${pct(x.q)})`).join(' · ');
+  let homeCover=0;for(let i=0;i<=maxK;i++)for(let j=0;j<=maxK;j++)if(i-j>=2)homeCover+=ph[i]*pa[j];const handPick=homeCover>=.5?'Ф1 (-1,5)':'Ф2 (+1,5)';
+  return `<div class="prediction"><h4>Все прогнозы · ${ice?'Хоккей':'Футбол'}</h4><div class="predgrid">
+    ${cell(ice?'ИСХОД · ОСНОВНОЕ ВРЕМЯ':'ИСХОД · 1 / Х / 2',`П1 ${pct(p1)} · Х ${pct(px)} · П2 ${pct(p2)}`,Math.max(p1,px,p2))}
+    ${ice?'': ''}
+    ${cell('ОБЩИЙ ТОТАЛ · '+String(totalLine).replace('.',','),totalPick, totalProb)}
+    ${cell('ФОРА · 1,5',handPick,Math.max(homeCover,1-homeCover))}
+    ${markets}
+    ${cell('ТОЧНЫЙ СЧЁТ · ТОП-1',`${scoreRows[0].i}:${scoreRows[0].j}`,scoreRows[0].q)}
+  </div><div class="prednote">Основа: ${h.n} последних матчей ${esc(m.home)} и ${a.n} ${esc(m.away)}. Ожидаемые ${ice?'шайбы':'голы'}: ${lh.toFixed(2)} : ${la.toFixed(2)}. ${ice?'Вероятность ОТ ориентировочная и требует отдельной модели.':'Первый тайм рассчитан как приближённая доля общего голевого темпа.'} Все значения — оценки модели, не проверенная точность и не гарантия.</div></div>`;
 }
 function makeBasketballPrediction(m,h,a){
   const homeExpected=Math.max(70,Math.min(145,(h.gf+a.ga)/2));
@@ -438,12 +501,18 @@ $('league').addEventListener('change',render);
 $('period').addEventListener('change',render);
 $('dateFilter').addEventListener('change',()=>{state.dateRange='custom';document.querySelectorAll('#quickDates button').forEach(b=>b.classList.toggle('active',b.dataset.range==='all'&&!$('dateFilter').value));updateProStats();if(state.view==='history')renderHistory();else if(state.view==='analysis')renderAnalysis();else render();});
 $('clearDate').addEventListener('click',()=>{$('dateFilter').value='';state.dateRange='all';document.querySelectorAll('#quickDates button').forEach(b=>b.classList.toggle('active',b.dataset.range==='all'));updateProStats();if(state.view==='history')renderHistory();else if(state.view==='analysis')renderAnalysis();else render();});
-$('matchSearch').addEventListener('input',()=>{if(state.view==='history')renderHistory();else if(state.view==='analysis')renderAnalysis();else render();});
+function teamLogoFor(name){const m=state.matches.find(x=>x.home===name||x.away===name);return m?(m.home===name?m.homeLogo:m.awayLogo)||'':'';}
+function showSearchSuggestions(){const q=$('matchSearch').value.trim().toLocaleLowerCase('ru'),box=$('searchSuggestions'),shell=$('matchSearch').closest('.search-wrap');shell.classList.toggle('has-value',!!q);if(!q){box.hidden=true;return;}const names=[...new Set(state.matches.flatMap(m=>[m.home,m.away]).filter(Boolean))].filter(n=>n.toLocaleLowerCase('ru').includes(q)).slice(0,7);box.innerHTML=names.length?names.map(n=>{const logo=teamLogoFor(n);return `<button class="suggestion" type="button" data-team-search="${esc(n)}">${logo?`<img src="${esc(logo)}" alt="">`:'<span class="crest" style="width:27px;height:27px;margin:0;font-size:10px">${esc(n.slice(0,2).toUpperCase())}</span>'}<span>${esc(n)}</span><span class="suggest-league">Команда</span></button>`;}).join(''):'<div class="suggest-empty">Команда не найдена в загруженных матчах</div>';box.hidden=false;}
+$('matchSearch').addEventListener('input',()=>{showSearchSuggestions();if(state.view==='history')renderHistory();else if(state.view==='analysis')renderAnalysis();else render();});
+$('matchSearch').addEventListener('focus',showSearchSuggestions);
+$('searchSuggestions').addEventListener('click',e=>{const b=e.target.closest('[data-team-search]');if(!b)return;$('matchSearch').value=b.dataset.teamSearch;$('searchSuggestions').hidden=true;$('matchSearch').closest('.search-wrap').classList.add('has-value');if(state.view==='history')renderHistory();else if(state.view==='analysis')renderAnalysis();else render();});
+$('clearSearch').addEventListener('click',()=>{$('matchSearch').value='';$('searchSuggestions').hidden=true;showSearchSuggestions();$('matchSearch').focus();if(state.view==='history')renderHistory();else if(state.view==='analysis')renderAnalysis();else render();});
+document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap'))$('searchSuggestions').hidden=true;});
 $('favoritesOnly').addEventListener('click',()=>{state.favoritesOnly=!state.favoritesOnly;$('favoritesOnly').classList.toggle('active',state.favoritesOnly);$('favoritesOnly').setAttribute('aria-pressed',String(state.favoritesOnly));$('favoritesOnly').textContent=state.favoritesOnly?'★ Только избранное':'☆ Только избранное';render();});
 $('matches').addEventListener('click',e=>{const b=e.target.closest('.favoriteTeam');if(!b)return;const name=b.dataset.team;if(isFavorite(name))state.favorites=state.favorites.filter(x=>x!==name);else state.favorites.push(name);saveFavorites();render();});
 $('quickDates').addEventListener('click',e=>{const b=e.target.closest('button[data-range]');if(!b)return;state.dateRange=b.dataset.range;$('dateFilter').value='';document.querySelectorAll('#quickDates button').forEach(x=>x.classList.toggle('active',x===b));if(state.view==='history')renderHistory();else if(state.view==='analysis')renderAnalysis();else render();});
 document.querySelectorAll('.viewTab').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
-setView('upcoming');updateProStats();
+setView('upcoming');updateProStats();showSearchSuggestions();
 if($('refresh'))$('refresh').addEventListener('click',refresh);
 refresh();
 </script>

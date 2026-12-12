@@ -30,7 +30,6 @@ footer{padding:25px 0;color:#6f849d;font-size:12px;text-align:center}a{color:#69
 <div class="wrap">
 <header class="top">
   <div class="brand"><div class="logo">AI</div><div><h1>SPORT AI PRO</h1><div class="sub">УМНАЯ СПОРТИВНАЯ АНАЛИТИКА</div></div></div>
-  <div class="status" id="systemStatus">● Ожидание загрузки данных</div>
 </header>
 <section class="hero">
   <div class="eyebrow">АНАЛИТИКА • СТАТИСТИКА • СПОРТИВНЫЕ ДАННЫЕ</div>
@@ -40,8 +39,6 @@ footer{padding:25px 0;color:#6f849d;font-size:12px;text-align:center}a{color:#69
 <section class="stats">
   <div class="stat"><small>Матчей загружено</small><strong id="matchCount">—</strong><div class="note">Из выбранного источника</div></div>
   <div class="stat"><small>Источников доступно</small><strong id="sourceCount">0/4</strong><div class="note">Проверка при обновлении</div></div>
-  <div class="stat"><small>Последнее обновление</small><strong id="updatedAt" style="font-size:18px">—</strong><div class="note">Время на этом устройстве</div></div>
-  <div class="stat"><small>Режим</small><strong style="font-size:19px">ДАННЫЕ</strong><div class="note">Без API-ключей и своего сервера</div></div>
 </section>
 <nav class="filters" style="margin:18px 0 8px" aria-label="Разделы сайта">
   <button class="viewTab" data-view="upcoming">Предстоящие</button><button class="viewTab" data-view="completed">Завершённые</button><button class="viewTab" data-view="history">История прогнозов</button><button class="viewTab" data-view="best">Лучшие прогнозы</button><button class="viewTab" data-view="analysis">Анализ и статистика</button>
@@ -63,10 +60,9 @@ footer{padding:25px 0;color:#6f849d;font-size:12px;text-align:center}a{color:#69
     <select id="period" aria-label="Период"><option value="all">Все доступные</option><option value="upcoming">Предстоящие</option><option value="completed">Завершённые</option></select>
     <label class="dateFilter" style="display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px">Дата <input id="dateFilter" type="date" aria-label="Выбрать дату"></label>
     <button id="clearDate" type="button">Все даты</button>
-    <button id="refresh">Обновить данные</button>
   </div>
 </div>
-<div class="cards" id="matches"><div class="empty">Нажми «Обновить данные», чтобы загрузить матчи из открытых источников.</div></div>
+<div class="cards" id="matches"><div class="empty">Загружаем матчи…</div></div>
 <div class="section">
   <div class="panel"><h3>Подключённые источники</h3><div class="source-list">
     <div class="source"><span>Футбол — ESPN (12 турниров, включая РПЛ)</span><span id="footballSource">Ожидание</span></div>
@@ -76,7 +72,6 @@ footer{padding:25px 0;color:#6f849d;font-size:12px;text-align:center}a{color:#69
   </div><p class="explain">Источники внешние и могут временно ограничивать доступ. Футбольные турниры включают АПЛ, Ла Лигу, Бундеслигу, РПЛ и другие доступные лиги. Полнота расписания зависит от ESPN.</p></div>
   <div class="panel"><h3>Модель прогнозирования</h3><p class="explain">Расчёт по последним завершённым матчам: футбол и хоккей — исход, тотал, фора; НБА — победитель, тотал, фора. Для хоккея исход 1/Х/2 относится к основному времени.</p><div class="source"><span>Метод</span><span>Статистика + распределение Пуассона</span></div><div class="source"><span>Минимум данных</span><span>5 игр на команду</span></div></div>
 </div>
-<div class="notice">Важно: это клиентская версия для GitHub Pages. Данные загружаются напрямую из внешних открытых источников; доступность зависит от их работы и правил CORS. NHL загружается через публичный CORS-посредник — это сторонний сервис. Прогнозы являются статистической оценкой, а не гарантией результата. Коэффициенты букмекеров не подключены.</div>
 <footer>SPORT AI PRO · Русская версия · Открытые спортивные данные</footer>
 </div>
 <script>
@@ -189,7 +184,7 @@ function renderAnalysis(){
    <div class="stat"><small>Можно рассчитать прогноз</small><strong>${ready.length}</strong><div class="note">Достаточно истории команд</div></div>
   </div>
   <h3 style="margin-top:20px">Статистика по видам спорта</h3>
-  <div class="analysisGrid">${sportCards||'<div class="empty">Нет загруженных матчей для выбранной даты. Нажми «Обновить данные» или выбери другую дату.</div>'}</div>
+  <div class="analysisGrid">${sportCards||'<div class="empty">Нет загруженных матчей для выбранной даты. Выбери другую дату.</div>'}</div>
   <h3 style="margin-top:20px">Проверка точности прогнозов</h3>
   <div class="analysisGrid">
    <div class="stat"><small>Сохранено прогнозов</small><strong>${scoped.length}</strong><div class="note">За выбранную дату / период</div></div>
@@ -358,8 +353,8 @@ async function loadBasketball(){
   });
 }
 async function refresh(){
-  const btn=$('refresh');btn.disabled=true;btn.textContent='Загрузка…';
-  $('systemStatus').textContent='● Проверяем источники';
+  const btn=$('refresh');if(btn){btn.disabled=true;btn.textContent='Загрузка…';}
+  const status=$('systemStatus');if(status)status.textContent='● Проверяем источники';
   state.matches=[];
   const jobs=[
     ['football',loadFootball],['hockey',loadHockey],['khl',loadKHL],['basketball',loadBasketball]
@@ -371,10 +366,9 @@ async function refresh(){
   }));
   snapshotPredictions();settleHistory();updateProStats();
   $('sourceCount').textContent=Object.values(state.available).filter(Boolean).length+'/4';
-  $('updatedAt').textContent=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
-  $('systemStatus').textContent=state.matches.length?'● Данные обновлены':'● Источники временно недоступны';
-  $('systemStatus').style.color=state.matches.length?'var(--green)':'var(--yellow)';
-  if(state.view==='history')renderHistory();else if(state.view==='analysis')renderAnalysis();else render();btn.disabled=false;btn.textContent='Обновить данные';
+  const updated=$('updatedAt');if(updated)updated.textContent=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+  if(status){status.textContent=state.matches.length?'● Данные обновлены':'● Источники временно недоступны';status.style.color=state.matches.length?'var(--green)':'var(--yellow)';}
+  if(state.view==='history')renderHistory();else if(state.view==='analysis')renderAnalysis();else render();if(btn){btn.disabled=false;btn.textContent='Обновить данные';}
 }
 const leagueOptions = {
   all: [
@@ -399,7 +393,7 @@ $('dateFilter').addEventListener('change',()=>{updateProStats();if(state.view===
 $('clearDate').addEventListener('click',()=>{$('dateFilter').value='';updateProStats();if(state.view==='history')renderHistory();else if(state.view==='analysis')renderAnalysis();else render();});
 document.querySelectorAll('.viewTab').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
 setView('upcoming');updateProStats();
-$('refresh').addEventListener('click',refresh);
+if($('refresh'))$('refresh').addEventListener('click',refresh);
 refresh();
 </script>
 </body>

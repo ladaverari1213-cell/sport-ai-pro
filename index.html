@@ -164,7 +164,44 @@ function selectedDate(){return $('dateFilter')?.value||'';}
 function historyForSelectedDate(){const d=selectedDate();return d?predictionHistory.filter(x=>dateKey(x.date)===d):predictionHistory;}
 function updateProStats(){const scoped=historyForSelectedDate(),checked=scoped.filter(x=>x.result),hits=checked.filter(x=>x.result.correct).length;$('savedCount').textContent=scoped.length;$('checkedCount').textContent=checked.length;$('hitCount').textContent=checked.length?hits:'—';$('accuracy').textContent=checked.length?Math.round(hits/checked.length*100)+'%':'—';}
 function renderHistory(){const rows=[...historyForSelectedDate()].sort((a,b)=>new Date(b.savedAt)-new Date(a.savedAt));$('matches').innerHTML=rows.length?rows.map(h=>`<article class="card"><div class="matchtop"><span>${esc(h.league)} · ${fmt(h.date)}</span><span class="tag ${h.result?(h.result.correct?'':'err'):'wait'}">${h.result?(h.result.correct?'Угадано':'Не угадано'):'Ожидает результата'}</span></div><div class="teams"><div class="team">${crest(h.home,h.homeLogo)}${esc(h.home)}</div><div class="score">${h.result?`${h.result.homeScore} : ${h.result.awayScore}`:'VS'}</div><div class="team">${crest(h.away,h.awayLogo)}${esc(h.away)}</div></div><div class="historyResult">Прогноз: <b>${esc(h.pick)}</b> · Уверенность модели: ${Math.round(h.prob*100)}%${h.result?` · Фактически: ${esc(h.result.actual)}`:' · Результат ещё не получен'}</div></article>`).join(''):'<div class="empty">История пока пуста. Прогнозы сохраняются автоматически после загрузки данных и расчёта модели.</div>';}
-function renderAnalysis(){const scoped=historyForSelectedDate(),checked=scoped.filter(x=>x.result),by={};for(const h of checked){const k=h.sport==='football'?'Футбол':h.sport==='hockey'?'Хоккей':'НБА';by[k]??={n:0,w:0};by[k].n++;if(h.result.correct)by[k].w++;}const items=Object.entries(by);$('matches').innerHTML=`<div class="panel"><h3>Результаты модели</h3><p class="explain">Точность рассчитывается только по прогнозам, которые были сохранены до матча и затем сопоставлены с фактическим результатом. Это не гарантия будущих результатов.</p><div class="analysisGrid">${items.length?items.map(([k,v])=>`<div class="stat"><small>${k}</small><strong>${Math.round(v.w/v.n*100)}%</strong><div class="note">${v.w} из ${v.n} прогнозов</div><div class="barline"><i style="width:${v.w/v.n*100}%"></i></div></div>`).join(''):'<div class="empty">Пока недостаточно проверенных прогнозов для статистики.</div>'}</div><div class="historyResult">Всего сохранено: ${scoped.length} · Проверено: ${checked.length} · Угадано: ${checked.filter(x=>x.result.correct).length}</div><p class="explain">История хранится локально в этом браузере. При очистке данных браузера она может быть удалена и не синхронизируется автоматически между устройствами.</p></div>`;}
+function renderAnalysis(){
+ const d=selectedDate();
+ const scoped=historyForSelectedDate();
+ const checked=scoped.filter(x=>x.result);
+ const hits=checked.filter(x=>x.result.correct).length;
+ const matches=d?state.matches.filter(m=>dateKey(m.date)===d):state.matches;
+ const finished=matches.filter(m=>m.finished&&Number.isFinite(m.homeScore)&&Number.isFinite(m.awayScore));
+ const upcoming=matches.filter(m=>!m.finished&&!m.live);
+ const ready=upcoming.filter(m=>getPrediction(m));
+ const bySport={};
+ for(const m of matches){const k=m.sport==='football'?'Футбол':m.sport==='hockey'?'Хоккей':'НБА';bySport[k]??={all:0,done:0,up:0};bySport[k].all++;if(m.finished)bySport[k].done++;else if(!m.live)bySport[k].up++;}
+ const sportCards=Object.entries(bySport).map(([k,v])=>`<div class="stat"><small>${k}</small><strong>${v.all}</strong><div class="note">Завершено: ${v.done} · Предстоит: ${v.up}</div></div>`).join('');
+ const formRows=finished.slice().sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,8).map(m=>`<div class="source"><span>${esc(m.home)} — ${esc(m.away)}</span><span>${m.homeScore} : ${m.awayScore}</span></div>`).join('');
+ const accuracy=checked.length?`${Math.round(hits/checked.length*100)}%`:'Пока нет';
+ $('matches').innerHTML=`
+ <div class="panel" style="grid-column:1/-1">
+  <h3>Обзор спортивных данных${d?' · '+esc(new Date(d+'T12:00:00').toLocaleDateString('ru-RU')):' · все доступные даты'}</h3>
+  <p class="explain">Здесь показывается фактически загруженная статистика. Если источник не передал матчи или результаты, сайт не подставляет вымышленные значения.</p>
+  <div class="analysisGrid">
+   <div class="stat"><small>Матчей загружено</small><strong>${matches.length}</strong><div class="note">За выбранную дату / период</div></div>
+   <div class="stat"><small>Завершено со счётом</small><strong>${finished.length}</strong><div class="note">Есть фактический результат</div></div>
+   <div class="stat"><small>Предстоящие</small><strong>${upcoming.length}</strong><div class="note">Ещё не завершены</div></div>
+   <div class="stat"><small>Можно рассчитать прогноз</small><strong>${ready.length}</strong><div class="note">Достаточно истории команд</div></div>
+  </div>
+  <h3 style="margin-top:20px">Статистика по видам спорта</h3>
+  <div class="analysisGrid">${sportCards||'<div class="empty">Нет загруженных матчей для выбранной даты. Нажми «Обновить данные» или выбери другую дату.</div>'}</div>
+  <h3 style="margin-top:20px">Проверка точности прогнозов</h3>
+  <div class="analysisGrid">
+   <div class="stat"><small>Сохранено прогнозов</small><strong>${scoped.length}</strong><div class="note">За выбранную дату / период</div></div>
+   <div class="stat"><small>Проверено по результату</small><strong>${checked.length}</strong><div class="note">Только прогнозы, сохранённые до матча</div></div>
+   <div class="stat"><small>Угадано</small><strong>${checked.length?hits:'—'}</strong><div class="note">Основной исход</div></div>
+   <div class="stat"><small>Точность</small><strong>${accuracy}</strong><div class="note">${checked.length?'По проверенным прогнозам':'Появится после получения результатов'}</div></div>
+  </div>
+  <h3 style="margin-top:20px">Последние завершённые матчи</h3>
+  ${formRows||'<div class="empty">Нет завершённых матчей со счётом за выбранную дату. Попробуй «Все даты».</div>'}
+  <p class="explain">Важно: точность не рассчитывается по матчам, для которых прогноз не был сохранён заранее. История прогнозов хранится в этом браузере и не синхронизируется между устройствами.</p>
+ </div>`;
+}
 function setView(view){state.view=view;document.querySelectorAll('.viewTab').forEach(b=>b.classList.toggle('active',b.dataset.view===view));const titles={upcoming:'Предстоящие матчи',completed:'Завершённые матчи',history:'История прогнозов',best:'Лучшие прогнозы дня',analysis:'Анализ и статистика'};$('viewHeading').textContent=titles[view]||titles.upcoming;$('period').value=view==='completed'?'completed':'upcoming';$('period').style.display=(view==='history'||view==='analysis')?'none':'';$('sport').style.display=(view==='history'||view==='analysis')?'none':'';$('league').style.display=(view==='history'||view==='analysis')?'none':'';if(view==='history')renderHistory();else if(view==='analysis')renderAnalysis();else render();updateProStats();}
 function render(){
   const sport = $('sport').value, period = state.view==='completed'?'completed':'upcoming', league = $('league').value;

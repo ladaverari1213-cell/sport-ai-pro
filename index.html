@@ -351,7 +351,7 @@ function teamForm(teamName, leagueCode, sport){
 }
 function poisson(lam,k){let p=Math.exp(-lam);for(let i=1;i<=k;i++)p*=lam/i;return p;}
 function makePrediction(m){
-  if(m.finished||m.live)return '';
+  if(m.finished)return '';
   const h=teamForm(m.home,m.leagueCode,m.sport),a=teamForm(m.away,m.leagueCode,m.sport);
   if(!h||!a)return `<div class="prediction"><h4>Прогнозы пока недоступны</h4><div class="prednote">Недостаточно завершённых матчей для расчёта формы обеих команд (нужно минимум 5 на каждую). Не показываем выдуманные вероятности.</div></div>`;
   const pct=x=>Math.round(Math.max(0,Math.min(1,x))*100)+'%';
@@ -435,7 +435,7 @@ function makeBasketballPrediction(m,h,a){
   return `<div class="prediction"><h4>Статистический прогноз · НБА</h4><div class="predgrid"><div class="predcell"><b>ИСХОД · ПОБЕДИТЕЛЬ</b><strong>${pct(pHome)} ${teamText(m.home)} / ${pct(pAway)} ${teamText(m.away)}</strong></div><div class="predcell"><b>ТОТАЛ · ${String(totalLine).replace('.',',')}</b><strong>${pOver>=.5?'ТБ':'ТМ'} ${String(totalLine).replace('.',',')} · ${pct(Math.max(pOver,1-pOver))}</strong></div><div class="predcell"><b>ФОРА · 4,5</b><strong>${pCover>=.5?'Ф1 (-4,5)':'Ф2 (+4,5)'} · ${pct(Math.max(pCover,1-pCover))}</strong></div></div><div class="prednote">Основа: ${h.n} последних матчей ${teamText(m.home)} и ${a.n} ${teamText(m.away)}. Ожидаемый счёт: ${homeExpected.toFixed(1)} : ${awayExpected.toFixed(1)}. Оценка модели, не проверенная точность.</div></div>`;
 }
 function getPrediction(m){
- if(m.finished||m.live)return null;
+ if(m.finished)return null;
  const h=teamForm(m.home,m.leagueCode,m.sport),a=teamForm(m.away,m.leagueCode,m.sport); if(!h||!a)return null;
  if(m.sport==='basketball'){
   const he=Math.max(70,Math.min(145,(h.gf+a.ga)/2)),ae=Math.max(70,Math.min(145,(a.gf+h.ga)/2));

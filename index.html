@@ -102,7 +102,7 @@ h1{font-size:18px;letter-spacing:1.7px}.sub{letter-spacing:2px;font-size:10px;co
 }
 button{padding:10px 14px}
 button:hover{border-color:#4bc4ff;box-shadow:0 0 0 3px #149ce51c;transform:translateY(-1px)}
-.viewTab{font-weight:650;font-size:12px;padding:11px 15px}
+.viewTab{font-weight:750;font-size:12px;padding:11px 15px;color:#eef7ff!important;background:#10243a!important;border-color:#365574!important}.viewTab:hover{color:#fff!important;border-color:#58c4ff!important;background:#173654!important}
 .viewTab.active{background:linear-gradient(120deg,#087fdc,#124b91);border-color:#4bc4ff;box-shadow:0 6px 22px #087fdc44}
 .toolbar{margin:28px 0 14px}
 .toolbar h3{font-size:22px;letter-spacing:-.4px}
@@ -169,6 +169,20 @@ footer{color:#68819f;border-top:1px solid #142b45;margin-top:30px}
  .hero p{font-size:13px}
 }
 
+
+/* Clear sport navigation and high-contrast league controls */
+.sport-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:20px 0 22px}
+.sport-tab{min-height:82px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:15px 18px;border:1px solid #315779!important;border-radius:17px!important;background:linear-gradient(145deg,#102945,#09182b)!important;color:#f5faff!important;font-size:16px;font-weight:850;letter-spacing:1px;box-shadow:0 8px 25px #0004,inset 0 1px 0 #ffffff12}
+.sport-tab span{font-size:25px}.sport-tab small{display:block;width:100%;margin-top:-7px;color:#a9c5e2;font-size:11px;font-weight:550;letter-spacing:.3px}
+.sport-tab:hover{border-color:#52c6ff!important;box-shadow:0 0 0 3px #149ce51c,0 12px 30px #0005}
+.live-sport-tab{border-color:#a33d58!important;background:linear-gradient(145deg,#351526,#171322)!important}.live-sport-tab.active{background:linear-gradient(120deg,#bd2448,#681b42)!important;border-color:#ff6686!important;box-shadow:0 0 0 2px #ff426833,0 10px 28px #bd244844}
+.sport-tab.active{background:linear-gradient(120deg,#087fdc,#123f79)!important;border-color:#59caff!important;box-shadow:0 0 0 2px #39b8ff33,0 10px 28px #087fdc44}
+.sport-native{display:none!important}
+select#league,select#period,.filters select{background:#102844!important;color:#f5faff!important;border:1px solid #3b6387!important;color-scheme:dark}
+select option,select optgroup{background:#0b1b30!important;color:#f5faff!important}
+.toolbar .filters{align-items:center}
+@media(max-width:620px){.sport-tabs{gap:7px}.sport-tab{min-height:76px;padding:10px 5px;gap:5px;font-size:12px;letter-spacing:.3px;border-radius:13px!important}.sport-tab span{font-size:21px}.sport-tab small{font-size:9px;margin-top:-3px}.toolbar .filters{width:100%}.toolbar .filters select{min-width:0;flex:1}}
+
 </style>
 </head>
 <body>
@@ -194,10 +208,18 @@ footer{color:#68819f;border-top:1px solid #142b45;margin-top:30px}
  <div class="stat"><small>Угадано</small><strong id="hitCount">—</strong><div class="note">По основному исходу</div></div>
  <div class="stat"><small>Точность</small><strong id="accuracy">—</strong><div class="note">Только по проверенным прогнозам</div></div>
 </section>
+
+<nav class="sport-tabs" aria-label="Выбор вида спорта">
+  <button type="button" class="sport-tab active" data-sport-tab="football"><span>⚽</span> ФУТБОЛ <small>Все лиги</small></button>
+  <button type="button" class="sport-tab" data-sport-tab="hockey"><span>🏒</span> ХОККЕЙ <small>КХЛ · НХЛ</small></button>
+  <button type="button" class="sport-tab" data-sport-tab="basketball"><span>🏀</span> БАСКЕТБОЛ <small>НБА</small></button>
+  <button type="button" class="sport-tab live-sport-tab" data-sport-tab="live"><span>🔴</span> LIVE <small>Сейчас играют</small></button>
+</nav>
+
 <div class="toolbar">
   <h3 id="viewHeading">Предстоящие матчи</h3>
   <div class="filters">
-    <select id="sport" aria-label="Вид спорта"><option value="all">Все виды спорта</option><option value="football">Футбол</option><option value="hockey">Хоккей</option><option value="basketball">Баскетбол</option></select>
+    <select id="sport" aria-label="Вид спорта" class="sport-native"><option value="all">Все виды спорта</option><option value="football" selected>Футбол</option><option value="hockey">Хоккей</option><option value="basketball">Баскетбол</option></select>
     <select id="league" aria-label="Лига">
 <option value="all">Все лиги</option>
 <optgroup label="Футбол"><option value="eng.1">Английская Премьер-лига</option><option value="esp.1">Испанская Ла Лига</option><option value="ger.1">Немецкая Бундеслига</option><option value="rus.1">Российская Премьер-лига</option><option value="ita.1">Итальянская Серия А</option><option value="fra.1">Французская Лига 1</option><option value="ned.1">Нидерланды — Эредивизи</option><option value="por.1">Португалия — Примейра</option><option value="bel.1">Бельгия — Про-лига</option><option value="tur.1">Турция — Суперлига</option><option value="sco.1">Шотландия — Премьершип</option><option value="uefa.champions">Лига чемпионов УЕФА</option></optgroup>
@@ -475,9 +497,9 @@ function renderAnalysis(){
   <p class="explain">Важно: точность не рассчитывается по матчам, для которых прогноз не был сохранён заранее. История прогнозов хранится в этом браузере и не синхронизируется между устройствами.</p>
  </div>`;
 }
-function setView(view){state.view=view;document.querySelectorAll('.viewTab').forEach(b=>b.classList.toggle('active',b.dataset.view===view));const titles={upcoming:'Предстоящие матчи',completed:'Завершённые матчи',history:'История прогнозов',best:'Лучшие прогнозы дня',analysis:'Анализ и статистика'};$('viewHeading').textContent=titles[view]||titles.upcoming;$('period').value=view==='completed'?'completed':'upcoming';$('period').style.display=(view==='history'||view==='analysis')?'none':'';$('sport').style.display=(view==='history'||view==='analysis')?'none':'';$('league').style.display=(view==='history'||view==='analysis')?'none':'';if(view==='history')renderHistory();else if(view==='analysis')renderAnalysis();else render();updateProStats();}
+function setView(view){state.view=view;document.querySelectorAll('.viewTab').forEach(b=>b.classList.toggle('active',b.dataset.view===view));const titles={upcoming:'Предстоящие матчи',completed:'Завершённые матчи',history:'История прогнозов',best:'Лучшие прогнозы дня',analysis:'Анализ и статистика',live:'LIVE — матчи в игре'};$('viewHeading').textContent=titles[view]||titles.upcoming;$('period').value=view==='completed'?'completed':'upcoming';$('period').style.display=(view==='history'||view==='analysis')?'none':'';$('sport').style.display=(view==='history'||view==='analysis')?'none':'';$('league').style.display=(view==='history'||view==='analysis')?'none':'';if(view==='history')renderHistory();else if(view==='analysis')renderAnalysis();else render();updateProStats();}
 function render(){
-  const sport = $('sport').value, period = state.view==='completed'?'completed':'upcoming', league = $('league').value;
+  const sport = state.view==='live'?'all':$('sport').value, period = state.view==='completed'?'completed':'upcoming', league = $('league').value;
   const now = Date.now(), chosenDate=selectedDate();
   const q=($('matchSearch')?.value||'').trim().toLocaleLowerCase('ru');
   const dayStart=new Date();dayStart.setHours(0,0,0,0);
@@ -487,11 +509,12 @@ function render(){
     const searchOk=!q||`${m.home} ${m.away} ${teamRu(m.home)} ${teamRu(m.away)} ${m.league}`.toLocaleLowerCase('ru').includes(q);
     const favoritesOk=!state.favoritesOnly||state.favorites.includes(m.home)||state.favorites.includes(m.away);
     return (sport==='all'||m.sport===sport)&&(league==='all'||m.leagueCode===league)&&(!chosenDate||dateKey(m.date)===chosenDate)&&inQuickRange&&searchOk&&favoritesOk&&
-      (period==='upcoming'&&!m.finished&&!m.live&&(!m.date||new Date(m.date).getTime()>=now)||period==='completed'&&m.finished);
+      (state.view==='live'?m.live:(period==='upcoming'&&!m.finished&&!m.live&&(!m.date||new Date(m.date).getTime()>=now)||period==='completed'&&m.finished));
   });
+  if(state.view==='live') list=list.sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
   if(state.view==='best') list=list.filter(m=>{const p=getPrediction(m);return p&&p.prob>=.60;}).sort((a,b)=>(getPrediction(b)?.prob||0)-(getPrediction(a)?.prob||0)).slice(0,12);
   $('matchCount').textContent = list.length;
-  if(!list.length){$('matches').innerHTML='<div class="empty">По выбранным условиям матчей нет. Измени поиск, дату или фильтры.</div>';return;}
+  if(!list.length){$('matches').innerHTML=state.view==='live'?'<div class="empty">Сейчас нет доступных матчей в LIVE. Данные появятся, когда источник передаст статус текущей игры.</div>':'<div class="empty">По выбранным условиям матчей нет. Измени поиск, дату или фильтры.</div>';return;}
   $('matches').innerHTML = list.sort((a,b)=>(new Date(a.date||0))-(new Date(b.date||0))).map(m=>{
     const score=(m.homeScore!==null&&m.awayScore!==null)?`<div class="score">${esc(m.homeScore)} : ${esc(m.awayScore)}</div>`:'<div class="vs">VS</div>';
     const pred=getPrediction(m);
@@ -695,6 +718,7 @@ function updateLeagueOptions(){
   select.value=(Array.from(select.options).some(o=>o.value===previous)?previous:'all');
 }
 $('sport').addEventListener('change',()=>{updateLeagueOptions();render();});
+document.querySelectorAll('[data-sport-tab]').forEach(tab=>tab.addEventListener('click',()=>{const sport=tab.dataset.sportTab;document.querySelectorAll('[data-sport-tab]').forEach(x=>x.classList.toggle('active',x===tab));if(sport==='live'){state.view='live';$('sport').value='all';$('league').value='all';$('viewHeading').textContent='LIVE — матчи в игре';$('period').style.display='none';$('sport').style.display='none';$('league').style.display='none';render();return;}state.view='upcoming';$('viewHeading').textContent='Предстоящие матчи';$('period').style.display='';$('period').value='upcoming';$('sport').style.display='none';$('league').style.display='';$('sport').value=sport;updateLeagueOptions();render();}));
 $('league').addEventListener('change',render);
 $('period').addEventListener('change',render);
 $('dateFilter').addEventListener('change',()=>{state.dateRange='custom';document.querySelectorAll('#quickDates button').forEach(b=>b.classList.toggle('active',b.dataset.range==='all'&&!$('dateFilter').value));updateProStats();if(state.view==='history')renderHistory();else if(state.view==='analysis')renderAnalysis();else render();});

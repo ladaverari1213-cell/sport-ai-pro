@@ -21,6 +21,10 @@ button{cursor:pointer}button:hover{border-color:var(--blue)}button:disabled{opac
 .notice{border:1px solid #59451d;background:#211b0d;color:#e8d39b;border-radius:12px;padding:12px 14px;font-size:12px;margin-top:20px}
 footer{padding:25px 0;color:#6f849d;font-size:12px;text-align:center}a{color:#69bdff}
 .empty{grid-column:1/-1;text-align:center;padding:30px;color:var(--muted);border:1px dashed #29415e;border-radius:16px}
+.quickbar{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 14px}.quickbar button{font-size:12px;padding:8px 11px}.quickbar button.active{background:#0d4779;border-color:#238fe1}
+.searchbox{min-width:220px;flex:1;max-width:330px}.favoriteTeam{display:inline-flex;align-items:center;gap:5px;margin-top:5px;background:transparent;border:1px solid #29415e;padding:4px 8px;font-size:11px;color:#a9bdd3}.favoriteTeam.active{color:#ffd76b;border-color:#80652b;background:#2b2412}.favoriteOnly.active{background:#4b3b13;border-color:#b18b2d;color:#ffe08a}
+.compactPick{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border:1px solid #24415f;border-radius:11px;background:#0a1727;font-size:13px}.compactPick strong{color:var(--cyan)}.matchDetails{margin-top:8px;border:1px solid #1d3853;border-radius:11px;padding:9px 11px;background:#0b1625}.matchDetails summary{cursor:pointer;color:#75c5ff;font-size:12px;font-weight:700}.matchDetails[open] summary{margin-bottom:10px}
+@media(max-width:520px){.searchbox{max-width:none;min-width:100%}.filters{width:100%}.filters select{flex:1;min-width:120px}.quickbar button{flex:1}}
 @media(max-width:760px){.predgrid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.cards,.section{grid-template-columns:1fr}.wrap{padding:16px}.hero{padding-top:26px}.stat strong{font-size:22px}.top{align-items:flex-start;flex-direction:column}}
 .viewTab.active{background:linear-gradient(120deg,#0879db,#155b88);border-color:#39b8ff}.historyResult{font-size:13px;margin-top:12px;padding:10px;border-radius:10px;background:#102138}.good{color:#75efbd}.bad{color:#ff9b9b}.muted{color:var(--muted)}.analysisGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.barline{height:8px;background:#1a2c42;border-radius:10px;overflow:hidden;margin-top:6px}.barline i{display:block;height:100%;background:linear-gradient(90deg,#1689e8,#32e0d0)}
 @media(max-width:760px){.analysisGrid{grid-template-columns:1fr}.viewTab{flex:1 1 44%}}
@@ -62,6 +66,13 @@ footer{padding:25px 0;color:#6f849d;font-size:12px;text-align:center}a{color:#69
     <button id="clearDate" type="button">Все даты</button>
   </div>
 </div>
+<div class="filters" style="margin:0 0 10px;align-items:center">
+  <input id="matchSearch" class="searchbox" type="search" placeholder="Поиск команды или матча…" aria-label="Поиск команды или матча">
+  <button id="favoritesOnly" class="favoriteOnly" type="button" aria-pressed="false">☆ Только избранное</button>
+</div>
+<div class="quickbar" id="quickDates" aria-label="Быстрый выбор даты">
+  <button type="button" data-range="today">Сегодня</button><button type="button" data-range="tomorrow">Завтра</button><button type="button" data-range="week">7 дней</button><button type="button" data-range="all" class="active">Все даты</button>
+</div>
 <div class="cards" id="matches"><div class="empty">Загружаем матчи…</div></div>
 <div class="section">
   <div class="panel"><h3>Подключённые источники</h3><div class="source-list">
@@ -76,11 +87,16 @@ footer{padding:25px 0;color:#6f849d;font-size:12px;text-align:center}a{color:#69
 </div>
 <script>
 const $ = id => document.getElementById(id);
-const state = { matches: [], available: {football:false,hockey:false,khl:false,basketball:false}, footballPartial:false, view:'upcoming' };
+const FAVORITES_KEY='sport_ai_pro_favorite_teams_v1';
+const state = { matches: [], available: {football:false,hockey:false,khl:false,basketball:false}, footballPartial:false, view:'upcoming', dateRange:'all', favoritesOnly:false, favorites:loadFavorites() };
 const HISTORY_KEY='sport_ai_pro_prediction_history_v1';
 let predictionHistory=loadHistory();
 function loadHistory(){try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]')}catch{return []}}
 function saveHistory(){try{localStorage.setItem(HISTORY_KEY,JSON.stringify(predictionHistory))}catch(e){console.warn('Не удалось сохранить историю',e)}}
+function loadFavorites(){try{return JSON.parse(localStorage.getItem(FAVORITES_KEY)||'[]')}catch{return []}}
+function saveFavorites(){try{localStorage.setItem(FAVORITES_KEY,JSON.stringify(state.favorites))}catch(e){console.warn('Не удалось сохранить избранное',e)}}
+function isFavorite(name){return state.favorites.includes(name)}
+function favoriteButton(name){return `<button type="button" class="favoriteTeam ${isFavorite(name)?'active':''}" data-team="${esc(name)}" aria-label="${isFavorite(name)?'Убрать из':'Добавить в'} избранное">${isFavorite(name)?'★ В избранном':'☆ В избранное'}</button>`}
 const season = new Date().getFullYear();
 const dateKey = d => {
   const x = new Date(d);
@@ -156,15 +172,16 @@ function snapshotPredictions(){
 }
 function settleHistory(){let changed=false;for(const h of predictionHistory){if(h.result||!h.date)continue;const m=state.matches.find(x=>x.leagueCode===h.leagueCode&&x.home===h.home&&x.away===h.away&&x.date===h.date&&x.finished&&Number.isFinite(x.homeScore)&&Number.isFinite(x.awayScore));if(!m)continue;let actual;if(h.sport==='basketball')actual=m.homeScore>m.awayScore?'П1':'П2';else actual=m.homeScore>m.awayScore?'П1':m.homeScore===m.awayScore?'Х':'П2';h.result={actual,correct:actual===h.pick,homeScore:m.homeScore,awayScore:m.awayScore,checkedAt:new Date().toISOString()};changed=true;}if(changed)saveHistory();}
 function selectedDate(){return $('dateFilter')?.value||'';}
-function historyForSelectedDate(){const d=selectedDate();return d?predictionHistory.filter(x=>dateKey(x.date)===d):predictionHistory;}
+function matchesQuickRange(value){if(state.dateRange==='all'||state.dateRange==='custom')return true;const d=new Date(value);if(Number.isNaN(d.getTime()))return false;const start=new Date();start.setHours(0,0,0,0);if(state.dateRange==='today')return dateKey(value)===dateKey(start);if(state.dateRange==='tomorrow')return dateKey(value)===dateKey(new Date(start.getTime()+86400000));if(state.dateRange==='week')return d.getTime()>=start.getTime()&&d.getTime()<start.getTime()+7*86400000;return true;}
+function historyForSelectedDate(){const d=selectedDate();return predictionHistory.filter(x=>(!d||dateKey(x.date)===d)&&matchesQuickRange(x.date));}
 function updateProStats(){const scoped=historyForSelectedDate(),checked=scoped.filter(x=>x.result),hits=checked.filter(x=>x.result.correct).length;$('savedCount').textContent=scoped.length;$('checkedCount').textContent=checked.length;$('hitCount').textContent=checked.length?hits:'—';$('accuracy').textContent=checked.length?Math.round(hits/checked.length*100)+'%':'—';}
-function renderHistory(){const rows=[...historyForSelectedDate()].sort((a,b)=>new Date(b.savedAt)-new Date(a.savedAt));$('matches').innerHTML=rows.length?rows.map(h=>`<article class="card"><div class="matchtop"><span>${esc(h.league)} · ${fmt(h.date)}</span><span class="tag ${h.result?(h.result.correct?'':'err'):'wait'}">${h.result?(h.result.correct?'Угадано':'Не угадано'):'Ожидает результата'}</span></div><div class="teams"><div class="team">${crest(h.home,h.homeLogo)}${esc(h.home)}</div><div class="score">${h.result?`${h.result.homeScore} : ${h.result.awayScore}`:'VS'}</div><div class="team">${crest(h.away,h.awayLogo)}${esc(h.away)}</div></div><div class="historyResult">Прогноз: <b>${esc(h.pick)}</b> · Уверенность модели: ${Math.round(h.prob*100)}%${h.result?` · Фактически: ${esc(h.result.actual)}`:' · Результат ещё не получен'}</div></article>`).join(''):'<div class="empty">История пока пуста. Прогнозы сохраняются автоматически после загрузки данных и расчёта модели.</div>';}
+function renderHistory(){const q=($('matchSearch')?.value||'').trim().toLocaleLowerCase('ru');const rows=[...historyForSelectedDate()].filter(h=>!q||`${h.home} ${h.away} ${h.league}`.toLocaleLowerCase('ru').includes(q)).sort((a,b)=>new Date(b.savedAt)-new Date(a.savedAt));$('matches').innerHTML=rows.length?rows.map(h=>`<article class="card"><div class="matchtop"><span>${esc(h.league)} · ${fmt(h.date)}</span><span class="tag ${h.result?(h.result.correct?'':'err'):'wait'}">${h.result?(h.result.correct?'Угадано':'Не угадано'):'Ожидает результата'}</span></div><div class="teams"><div class="team">${crest(h.home,h.homeLogo)}${esc(h.home)}</div><div class="score">${h.result?`${h.result.homeScore} : ${h.result.awayScore}`:'VS'}</div><div class="team">${crest(h.away,h.awayLogo)}${esc(h.away)}</div></div><div class="historyResult">Прогноз: <b>${esc(h.pick)}</b> · Уверенность модели: ${Math.round(h.prob*100)}%${h.result?` · Фактически: ${esc(h.result.actual)}`:' · Результат ещё не получен'}</div></article>`).join(''):'<div class="empty">История пока пуста. Прогнозы сохраняются автоматически после загрузки данных и расчёта модели.</div>';}
 function renderAnalysis(){
  const d=selectedDate();
  const scoped=historyForSelectedDate();
  const checked=scoped.filter(x=>x.result);
  const hits=checked.filter(x=>x.result.correct).length;
- const matches=d?state.matches.filter(m=>dateKey(m.date)===d):state.matches;
+ const matches=state.matches.filter(m=>(!d||dateKey(m.date)===d)&&matchesQuickRange(m.date));
  const finished=matches.filter(m=>m.finished&&Number.isFinite(m.homeScore)&&Number.isFinite(m.awayScore));
  const upcoming=matches.filter(m=>!m.finished&&!m.live);
  const ready=upcoming.filter(m=>getPrediction(m));
@@ -200,17 +217,26 @@ function renderAnalysis(){
 function setView(view){state.view=view;document.querySelectorAll('.viewTab').forEach(b=>b.classList.toggle('active',b.dataset.view===view));const titles={upcoming:'Предстоящие матчи',completed:'Завершённые матчи',history:'История прогнозов',best:'Лучшие прогнозы дня',analysis:'Анализ и статистика'};$('viewHeading').textContent=titles[view]||titles.upcoming;$('period').value=view==='completed'?'completed':'upcoming';$('period').style.display=(view==='history'||view==='analysis')?'none':'';$('sport').style.display=(view==='history'||view==='analysis')?'none':'';$('league').style.display=(view==='history'||view==='analysis')?'none':'';if(view==='history')renderHistory();else if(view==='analysis')renderAnalysis();else render();updateProStats();}
 function render(){
   const sport = $('sport').value, period = state.view==='completed'?'completed':'upcoming', league = $('league').value;
-  const now = Date.now();
-  const chosenDate=selectedDate();
-  let list = state.matches.filter(m => (sport==='all'||m.sport===sport) && (league==='all'||m.leagueCode===league) &&
-    (!chosenDate || dateKey(m.date)===chosenDate) &&
-    (period==='upcoming'&&!m.finished&&!m.live&&(!m.date||new Date(m.date).getTime()>=now) || period==='completed'&&m.finished));
+  const now = Date.now(), chosenDate=selectedDate();
+  const q=($('matchSearch')?.value||'').trim().toLocaleLowerCase('ru');
+  const dayStart=new Date();dayStart.setHours(0,0,0,0);
+  let list = state.matches.filter(m => {
+    const dt=m.date?new Date(m.date):null, ts=dt&&!Number.isNaN(dt.getTime())?dt.getTime():null;
+    const inQuickRange=state.dateRange==='all'||state.dateRange==='custom'||(state.dateRange==='today'&&ts!==null&&dateKey(m.date)===dateKey(dayStart))||(state.dateRange==='tomorrow'&&ts!==null&&dateKey(m.date)===dateKey(new Date(dayStart.getTime()+86400000)))||(state.dateRange==='week'&&ts!==null&&ts>=dayStart.getTime()&&ts<dayStart.getTime()+7*86400000);
+    const searchOk=!q||`${m.home} ${m.away} ${m.league}`.toLocaleLowerCase('ru').includes(q);
+    const favoritesOk=!state.favoritesOnly||state.favorites.includes(m.home)||state.favorites.includes(m.away);
+    return (sport==='all'||m.sport===sport)&&(league==='all'||m.leagueCode===league)&&(!chosenDate||dateKey(m.date)===chosenDate)&&inQuickRange&&searchOk&&favoritesOk&&
+      (period==='upcoming'&&!m.finished&&!m.live&&(!m.date||new Date(m.date).getTime()>=now)||period==='completed'&&m.finished);
+  });
   if(state.view==='best') list=list.filter(m=>{const p=getPrediction(m);return p&&p.prob>=.60;}).sort((a,b)=>(getPrediction(b)?.prob||0)-(getPrediction(a)?.prob||0)).slice(0,12);
   $('matchCount').textContent = list.length;
-  if(!list.length){$('matches').innerHTML='<div class="empty">По выбранным фильтрам матчей нет. Попробуй другой вид спорта или период.</div>';return;}
+  if(!list.length){$('matches').innerHTML='<div class="empty">По выбранным условиям матчей нет. Измени поиск, дату или фильтры.</div>';return;}
   $('matches').innerHTML = list.sort((a,b)=>(new Date(a.date||0))-(new Date(b.date||0))).map(m=>{
-    const score = (m.homeScore!==null && m.awayScore!==null) ? `<div class="score">${esc(m.homeScore)} : ${esc(m.awayScore)}</div>` : '<div class="vs">VS</div>';
-    return `<article class="card"><div class="matchtop"><span>${esc(m.league)} · ${esc(m.source)}</span><span class="tag ${m.live?'':'wait'}">${statusText(m)}</span></div><div class="teams"><div class="team">${crest(m.home,m.homeLogo)}${esc(m.home)}</div>${score}<div class="team">${crest(m.away,m.awayLogo)}${esc(m.away)}</div></div><div class="meta">${fmt(m.date)}${m.detail?' · '+esc(m.detail):''}</div>${makePrediction(m)}${(()=>{const p=getPrediction(m);return p?`<div class="historyResult">Выбор модели: <b>${esc(p.pick)}</b> · Уверенность: ${Math.round(p.prob*100)}% · ${esc(p.method)}</div>`:''})()}</article>`;
+    const score=(m.homeScore!==null&&m.awayScore!==null)?`<div class="score">${esc(m.homeScore)} : ${esc(m.awayScore)}</div>`:'<div class="vs">VS</div>';
+    const pred=getPrediction(m);
+    const compact=pred?`<div class="compactPick"><span>Прогноз модели: <strong>${esc(pred.pick)}</strong></span><span>${Math.round(pred.prob*100)}%</span></div>`:'';
+    const details=`<details class="matchDetails"><summary>Подробный анализ и все рынки</summary>${makePrediction(m)}${pred?`<div class="historyResult">Метод: ${esc(pred.method)} · Расчётная вероятность: ${Math.round(pred.prob*100)}%</div>`:''}</details>`;
+    return `<article class="card"><div class="matchtop"><span>${esc(m.league)} · ${esc(m.source)}</span><span class="tag ${m.live?'':'wait'}">${statusText(m)}</span></div><div class="teams"><div class="team">${crest(m.home,m.homeLogo)}${esc(m.home)}<br>${favoriteButton(m.home)}</div>${score}<div class="team">${crest(m.away,m.awayLogo)}${esc(m.away)}<br>${favoriteButton(m.away)}</div></div><div class="meta">${fmt(m.date)}${m.detail?' · '+esc(m.detail):''}</div>${compact}${details}</article>`;
   }).join('');
 }
 function setSource(s, ok, detail=''){
@@ -410,8 +436,12 @@ function updateLeagueOptions(){
 $('sport').addEventListener('change',()=>{updateLeagueOptions();render();});
 $('league').addEventListener('change',render);
 $('period').addEventListener('change',render);
-$('dateFilter').addEventListener('change',()=>{updateProStats();if(state.view==='history')renderHistory();else if(state.view==='analysis')renderAnalysis();else render();});
-$('clearDate').addEventListener('click',()=>{$('dateFilter').value='';updateProStats();if(state.view==='history')renderHistory();else if(state.view==='analysis')renderAnalysis();else render();});
+$('dateFilter').addEventListener('change',()=>{state.dateRange='custom';document.querySelectorAll('#quickDates button').forEach(b=>b.classList.toggle('active',b.dataset.range==='all'&&!$('dateFilter').value));updateProStats();if(state.view==='history')renderHistory();else if(state.view==='analysis')renderAnalysis();else render();});
+$('clearDate').addEventListener('click',()=>{$('dateFilter').value='';state.dateRange='all';document.querySelectorAll('#quickDates button').forEach(b=>b.classList.toggle('active',b.dataset.range==='all'));updateProStats();if(state.view==='history')renderHistory();else if(state.view==='analysis')renderAnalysis();else render();});
+$('matchSearch').addEventListener('input',()=>{if(state.view==='history')renderHistory();else if(state.view==='analysis')renderAnalysis();else render();});
+$('favoritesOnly').addEventListener('click',()=>{state.favoritesOnly=!state.favoritesOnly;$('favoritesOnly').classList.toggle('active',state.favoritesOnly);$('favoritesOnly').setAttribute('aria-pressed',String(state.favoritesOnly));$('favoritesOnly').textContent=state.favoritesOnly?'★ Только избранное':'☆ Только избранное';render();});
+$('matches').addEventListener('click',e=>{const b=e.target.closest('.favoriteTeam');if(!b)return;const name=b.dataset.team;if(isFavorite(name))state.favorites=state.favorites.filter(x=>x!==name);else state.favorites.push(name);saveFavorites();render();});
+$('quickDates').addEventListener('click',e=>{const b=e.target.closest('button[data-range]');if(!b)return;state.dateRange=b.dataset.range;$('dateFilter').value='';document.querySelectorAll('#quickDates button').forEach(x=>x.classList.toggle('active',x===b));if(state.view==='history')renderHistory();else if(state.view==='analysis')renderAnalysis();else render();});
 document.querySelectorAll('.viewTab').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
 setView('upcoming');updateProStats();
 if($('refresh'))$('refresh').addEventListener('click',refresh);

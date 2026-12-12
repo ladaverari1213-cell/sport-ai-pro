@@ -31,6 +31,117 @@ footer{padding:25px 0;color:#6f849d;font-size:12px;text-align:center}a{color:#69
 @media(max-width:760px){.predgrid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.cards,.section{grid-template-columns:1fr}.wrap{padding:16px}.hero{padding-top:26px}.stat strong{font-size:22px}.top{align-items:flex-start;flex-direction:column}}
 .viewTab.active{background:linear-gradient(120deg,#0879db,#155b88);border-color:#39b8ff}.historyResult{font-size:13px;margin-top:12px;padding:10px;border-radius:10px;background:#102138}.good{color:#75efbd}.bad{color:#ff9b9b}.muted{color:var(--muted)}.analysisGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.barline{height:8px;background:#1a2c42;border-radius:10px;overflow:hidden;margin-top:6px}.barline i{display:block;height:100%;background:linear-gradient(90deg,#1689e8,#32e0d0)}
 @media(max-width:760px){.analysisGrid{grid-template-columns:1fr}.viewTab{flex:1 1 44%}}
+
+/* FUTURE ARENA — visual redesign */
+:root{
+ --bg:#050914;--panel:#0a1426;--panel2:#0e1e35;--line:#1a3555;
+ --text:#f2f7ff;--muted:#91a7c3;--blue:#36a9ff;--cyan:#51e3f2;
+ --green:#42e3ad;--yellow:#ffd36b;--red:#ff8297;
+}
+body{
+ background:
+  radial-gradient(ellipse at 82% 4%,rgba(0,132,255,.19),transparent 34%),
+  radial-gradient(ellipse at 8% 28%,rgba(0,220,255,.08),transparent 32%),
+  linear-gradient(180deg,#050914 0%,#071020 54%,#050914 100%);
+ background-attachment:fixed;
+}
+body:before{
+ content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.16;
+ background-image:linear-gradient(rgba(85,160,230,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(85,160,230,.12) 1px,transparent 1px);
+ background-size:48px 48px;
+ mask-image:linear-gradient(to bottom,black,transparent 75%);
+}
+.wrap{max-width:1380px;padding:24px 30px}
+.top{
+ position:relative;padding:14px 18px;margin:0 0 22px;border:1px solid #24415f;
+ border-radius:20px;background:linear-gradient(110deg,rgba(13,31,54,.94),rgba(7,17,32,.88));
+ box-shadow:0 14px 44px #0005,inset 0 1px 0 #ffffff0b;backdrop-filter:blur(16px);
+}
+.brand{gap:14px}.logo{
+ width:50px;height:50px;border-radius:16px;font-size:21px;
+ background:linear-gradient(145deg,#35b7ff,#1766dc 58%,#42e4e6);
+ box-shadow:0 0 0 5px #168be51a,0 0 34px #168be566;
+}
+h1{font-size:18px;letter-spacing:1.7px}.sub{letter-spacing:2px;font-size:10px;color:#8da9c9}
+.hero{
+ position:relative;overflow:hidden;min-height:270px;padding:42px 42px 38px;margin-bottom:20px;
+ border:1px solid #234c72;border-radius:26px;
+ background:
+  radial-gradient(ellipse at 82% 50%,rgba(0,173,255,.28),transparent 35%),
+  linear-gradient(105deg,rgba(8,24,44,.98),rgba(8,24,45,.83) 55%,rgba(7,35,60,.75));
+ box-shadow:0 22px 65px #0006,inset 0 1px 0 #ffffff12;
+}
+.hero:after{
+ content:"";position:absolute;right:4%;top:8%;width:310px;height:250px;opacity:.8;
+ background:radial-gradient(ellipse,rgba(36,171,255,.2),transparent 65%);
+ border:1px solid rgba(68,184,255,.18);border-radius:50%;
+ box-shadow:0 0 0 26px rgba(34,150,240,.035),0 0 0 58px rgba(34,150,240,.025),0 0 65px #138bdb22;
+ transform:skewX(-18deg);pointer-events:none;
+}
+.hero>*{position:relative;z-index:1}
+.eyebrow{display:flex;align-items:center;gap:9px;color:#7feaff;font-size:11px;letter-spacing:2.4px}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#48e5c1;box-shadow:0 0 12px #48e5c1}
+.hero h2{font-size:clamp(38px,6vw,66px);letter-spacing:-1.8px;font-weight:900;line-height:.99;margin:18px 0 14px}
+.hero p{font-size:14px;max-width:560px;color:#a8bdd5}
+.stats{gap:13px;margin:16px 0 20px}
+.stat,.card,.panel{
+ border:1px solid #1b3858;border-radius:18px;
+ background:linear-gradient(145deg,rgba(15,31,53,.96),rgba(8,18,33,.96));
+ box-shadow:0 12px 30px #0003,inset 0 1px 0 #ffffff08;
+}
+.stat{padding:16px 18px;position:relative;overflow:hidden}
+.stat:after{content:"";position:absolute;right:-25px;top:-35px;width:95px;height:95px;border-radius:50%;background:#1b9cff12;filter:blur(2px)}
+.stat small{font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:#92abc8}
+.stat strong{font-size:27px;color:#f5faff;letter-spacing:-.5px}
+.stat .note{font-size:10px;color:#7189a7}
+#proStats{margin-top:12px}
+.filters{gap:9px}
+.viewTab,button,select,input[type="date"]{
+ border:1px solid #294969;border-radius:12px;background:linear-gradient(145deg,#122844,#0b1b30);
+ color:#eaf5ff;transition:all .18s ease;
+}
+button{padding:10px 14px}
+button:hover{border-color:#4bc4ff;box-shadow:0 0 0 3px #149ce51c;transform:translateY(-1px)}
+.viewTab{font-weight:650;font-size:12px;padding:11px 15px}
+.viewTab.active{background:linear-gradient(120deg,#087fdc,#124b91);border-color:#4bc4ff;box-shadow:0 6px 22px #087fdc44}
+.toolbar{margin:28px 0 14px}
+.toolbar h3{font-size:22px;letter-spacing:-.4px}
+.search-wrap{border:1px solid #2a5275;border-radius:15px;background:linear-gradient(135deg,#102743,#0a192d);box-shadow:0 8px 26px #0004}
+.search-wrap:focus-within{border-color:#4bc4ff;box-shadow:0 0 0 3px #168be52a,0 12px 30px #0005}
+.search-wrap .searchbox{font-size:14px}
+.quickbar button{border-radius:10px;background:#0d1d32;color:#9eb5cf}
+.quickbar button.active{background:#0b4a7c;border-color:#32baff;color:#fff;box-shadow:0 5px 16px #087fdc33}
+.cards{gap:16px}
+.card{padding:20px;transition:transform .18s,border-color .18s,box-shadow .18s}
+.card:hover{transform:translateY(-3px);border-color:#2d6a99;box-shadow:0 18px 38px #0005,0 0 24px #168be512}
+.matchtop{font-size:11px;color:#8fa8c5}
+.crest{width:58px;height:58px;border-radius:17px;background:linear-gradient(145deg,#183958,#10243b);border-color:#315c7f;box-shadow:inset 0 1px 0 #ffffff10}
+.vs{font-size:11px;letter-spacing:1px;color:#6886a7}
+.score{color:#5ce5ef}
+.prediction{border-color:#254d70;background:linear-gradient(145deg,#0b1d32,#081525);border-radius:14px}
+.prediction h4{color:#75d8ff;letter-spacing:.4px}
+.predcell{background:linear-gradient(145deg,#142c48,#0e2036);border:1px solid #1d3d5d;border-radius:11px}
+.predcell b{color:#91abc8}
+.predcell strong{color:#f2f8ff}
+.compactPick{background:#0b1c30;border-color:#244b6c;border-radius:12px}
+.matchDetails{background:#0a192b;border-color:#244563;border-radius:12px}
+.matchDetails summary{color:#70d5ff}
+.panel{padding:20px}
+.panel h3{font-size:16px;letter-spacing:.2px}
+.source{border-color:#1b3551}
+.notice{border-radius:14px}
+footer{color:#68819f;border-top:1px solid #142b45;margin-top:30px}
+@media(max-width:760px){
+ .wrap{padding:13px}.top{padding:12px 14px;margin-bottom:14px;border-radius:16px}
+ .hero{padding:28px 22px;min-height:235px;border-radius:20px}
+ .hero:after{right:-130px;top:10%;width:260px;height:220px}
+ .hero h2{font-size:clamp(36px,10vw,52px)}
+ .stats{gap:9px}.stat{padding:13px}.stat strong{font-size:22px}
+ .viewTab{padding:10px 9px;font-size:11px}
+ .toolbar{margin-top:22px}.toolbar h3{font-size:19px}
+ .card{padding:15px}
+}
+
 </style>
 </head>
 <body>
@@ -39,9 +150,9 @@ footer{padding:25px 0;color:#6f849d;font-size:12px;text-align:center}a{color:#69
   <div class="brand"><div class="logo">AI</div><div><h1>SPORT AI PRO</h1><div class="sub">УМНАЯ СПОРТИВНАЯ АНАЛИТИКА</div></div></div>
 </header>
 <section class="hero">
-  <div class="eyebrow">АНАЛИТИКА • СТАТИСТИКА • СПОРТИВНЫЕ ДАННЫЕ</div>
-  <h2>Спорт. Данные.<br><span style="color:#42b5ff">Интеллект.</span></h2>
-  <p>Матчи и результаты из открытых источников. Статистическая модель оценивает исход, тотал и фору по последним завершённым играм команд.</p>
+  <div class="eyebrow"><span class="live-dot"></span> FUTURE ARENA · SPORT INTELLIGENCE</div>
+  <h2>ИГРАЙ НА ШАГ<br><span style="color:#55c7ff">ВПЕРЁД.</span></h2>
+  <p>Единая платформа спортивной аналитики: расписание, результаты и статистические прогнозы в одном пространстве.</p>
 </section>
 <section class="stats">
   <div class="stat"><small>Матчей загружено</small><strong id="matchCount">—</strong><div class="note">Из выбранного источника</div></div>

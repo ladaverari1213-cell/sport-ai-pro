@@ -427,6 +427,34 @@ function makePrediction(m){
     ${cell('ТОЧНЫЙ СЧЁТ · ТОП-1',`${scoreRows[0].i}:${scoreRows[0].j}`,scoreRows[0].q)}
   </div><div class="prednote">Основа: ${h.n} последних матчей ${teamText(m.home)} и ${a.n} ${teamText(m.away)}. Ожидаемые ${ice?'шайбы':'голы'}: ${lh.toFixed(2)} : ${la.toFixed(2)}. ${ice?'Вероятность ОТ ориентировочная и требует отдельной модели.':'Первый тайм рассчитан как приближённая доля общего голевого темпа.'} Все значения — оценки модели, не проверенная точность и не гарантия.</div></div>`;
 }
+function makeExtraAnalysis(m){
+  if(m.finished)return '';
+  const h=teamForm(m.home,m.leagueCode,m.sport),a=teamForm(m.away,m.leagueCode,m.sport);
+  if(!h||!a)return '';
+  const ice=m.sport==='hockey',basket=m.sport==='basketball';
+  const lh=basket?Math.max(70,Math.min(145,(h.gf+a.ga)/2)):Math.max(.15,Math.min(ice?7:4.5,((h.gf+a.ga)/2)*(ice?1.04:1.08)));
+  const la=basket?Math.max(70,Math.min(145,(a.gf+h.ga)/2)):Math.max(.15,Math.min(ice?7:4.5,((a.gf+h.ga)/2)*(ice?.96:.94)));
+  const logistic=x=>1/(1+Math.exp(-x));
+  const strength=basket?Math.abs(logistic((lh-la)/11.5)-.5)*2:Math.abs(lh-la)/(lh+la);
+  const sample=Math.min(h.n,a.n);
+  const confidenceScore=Math.min(1, sample/10)*.55+Math.min(.45,strength*.45);
+  const confidence=confidenceScore>=.62?'ВЫСОКАЯ':confidenceScore>=.42?'СРЕДНЯЯ':'НИЗКАЯ';
+  const confidenceColor=confidence==='ВЫСОКАЯ'?'good':confidence==='СРЕДНЯЯ'?'wait':'err';
+  let segments='';
+  if(basket){
+    const qh=lh/4,qa=la/4;
+    segments=Array.from({length:4},(_,i)=>`<div class="predcell"><b>${i+1}-Я ЧЕТВЕРТЬ · ОЦЕНКА ОЧКОВ</b><strong>${Math.round(qh)} : ${Math.round(qa)}</strong></div>`).join('');
+  }else if(ice){
+    const ph=1-Math.exp(-lh/3),pa=1-Math.exp(-la/3);
+    segments=Array.from({length:3},(_,i)=>`<div class="predcell"><b>${i+1}-Й ПЕРИОД · ГОЛ</b><strong>${Math.round(ph*100)}% · ${Math.round(pa*100)}%</strong></div>`).join('');
+  }else{
+    const p=1-Math.exp(-(lh+la)/6);
+    segments=Array.from({length:6},(_,i)=>`<div class="predcell"><b>${i*15+1}–${(i+1)*15} МИН · ГОЛ</b><strong>${Math.round(p*100)}%</strong></div>`).join('');
+  }
+  const combined=basket?`${lh>=la?'П1':'П2'} + ${lh+la>=Math.round((lh+la)/5)*5+.5?'ТБ':'ТМ'} ${Math.round((lh+la)/5)*5+.5}`:
+    `${lh>=la?'П1':'П2'} + ${(lh+la)>=(ice?5.5:2.5)?'ТБ':'ТМ'} ${ice?'5,5':'2,5'}`;
+  return `<section class="prediction"><h4>НОВЫЕ AI-ФУНКЦИИ</h4><div class="historyResult">Уровень уверенности модели: <b class="${confidenceColor}">${confidence}</b> · Основа: ${sample} последних матчей на команду. Это внутренняя оценка объёма данных и разницы показателей, не вероятность выигрыша.</div><h4 style="margin-top:14px">Прогноз по отрезкам матча</h4><div class="predgrid">${segments}</div><div class="prednote">Отрезки рассчитаны равномерным распределением ожидаемого темпа по времени. Это ориентир модели, а не статистика конкретных минут, периодов или четвертей.</div><h4 style="margin-top:14px">Комбинированный вариант</h4><div class="predcell"><b>СОЧЕТАНИЕ ДВУХ ОСНОВНЫХ РЫНКОВ</b><strong>${combined}</strong></div><div class="prednote">Комбинация показана как аналитическая связка, без коэффициента и без расчёта общей вероятности: исход и тотал могут зависеть друг от друга.</div>${m.live?'<div class="historyResult">LIVE: текущие атаки, броски и составы не поступают из используемого источника. Поэтому модель не меняет прогноз по ходу матча и не угадывает следующего автора гола.</div>':'<div class="historyResult">Прогноз следующего гола в реальном времени появится только при подключении надёжной статистики событий матча.</div>'}</section>`;
+}
 function makeBasketballPrediction(m,h,a){
   const homeExpected=Math.max(70,Math.min(145,(h.gf+a.ga)/2));
   const awayExpected=Math.max(70,Math.min(145,(a.gf+h.ga)/2));
@@ -543,7 +571,7 @@ function render(){
     const score=(m.homeScore!==null&&m.awayScore!==null)?`<div class="score">${esc(m.homeScore)} : ${esc(m.awayScore)}</div>`:'<div class="vs">VS</div>';
     const pred=getPrediction(m);
     const compact=pred?`<div class="compactPick"><span>Прогноз модели: <strong>${esc(pred.pick)}</strong></span><span>${Math.round(pred.prob*100)}%</span></div>`:'';
-    const details=`<details class="matchDetails"><summary>${m.live?'LIVE · Статистический анализ и рынки':'Подробный анализ и все рынки'}</summary>${m.live?'<div class="historyResult">Оценка рассчитана по форме команд до матча. Это не потоковая статистика атак и не букмекерские котировки.</div>':''}${makePrediction(m)}${pred?`<div class="historyResult">Метод: ${esc(pred.method)} · Расчётная вероятность: ${Math.round(pred.prob*100)}%</div>`:''}</details>`;
+    const details=`<details class="matchDetails"><summary>${m.live?'LIVE · Статистический анализ и рынки':'Подробный анализ и все рынки'}</summary>${m.live?'<div class="historyResult">Оценка рассчитана по форме команд до матча. Это не потоковая статистика атак и не букмекерские котировки.</div>':''}${makePrediction(m)}${makeExtraAnalysis(m)}${pred?`<div class="historyResult">Метод: ${esc(pred.method)} · Расчётная вероятность: ${Math.round(pred.prob*100)}%</div>`:''}</details>`;
     return `<article class="card"><div class="matchtop"><span>${esc(m.league)} · ${esc(m.source)}</span><span class="tag ${m.live?'':'wait'}">${statusText(m)}</span></div><div class="teams"><div class="team">${crest(m.home,m.homeLogo)}${teamText(m.home)}<br>${favoriteButton(m.home)}</div>${score}<div class="team">${crest(m.away,m.awayLogo)}${teamText(m.away)}<br>${favoriteButton(m.away)}</div></div><div class="meta">${fmt(m.date)}${m.detail?' · '+esc(m.detail):''}</div>${compact}${details}</article>`;
   }).join('');
 }

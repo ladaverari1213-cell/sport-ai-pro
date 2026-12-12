@@ -317,24 +317,45 @@ async function loadHockey(){
   });
 }
 async function loadKHL(){
-  const seasonEnd=new Date().getMonth()>=6?new Date().getFullYear()+1:new Date().getFullYear();
-  const pages=await Promise.all(Array.from({length:4},(_,i)=>fetchJson(`https://khl.api.webcaster.pro/api/khl_mobile/events_v2.json?season=${seasonEnd}&stage=regular&page=${i+1}&locale=ru`)));
-  let rows=pages.flatMap(data=>{
-    let part=data.events||data.data?.events||data.data||data.items||[];
-    if(!Array.isArray(part)&&part&&typeof part==='object')part=Object.values(part).find(Array.isArray)||[];
-    return Array.isArray(part)?part:[];
-  });
-  const unique=new Map(rows.map(g=>[g.id||g.event_id||g.khl_id||g.match_id,g]));
+  // Новый способ запроса: один диапазон дат вместо четырёх одновременных
+  // запросов по сезонам/страницам. Параметры времени задаются в Unix-секундах.
+  const now=Math.floor(Date.now()/1000);
+  const from=now-14*24*60*60;
+  const to=now+35*24*60*60;
+  const base='https://khl.api.webcaster.pro/api/khl_mobile/events_v2.json';
+  const urls=[
+    `${base}?locale=ru&q%5Bstart_at_gt_time_from_unixtime%5D=${from}&q%5Bstart_at_lt_time_from_unixtime%5D=${to}&order_direction=asc&page=1`,
+    `${base}?locale=ru`
+  ];
+  let rows=[], lastError=null;
+  for(const url of urls){
+    try{
+      const data=await fetchJson(url);
+      let part=data.events||data.data?.events||data.data||data.items||[];
+      if(!Array.isArray(part)&&part&&typeof part==='object')part=Object.values(part).find(Array.isArray)||[];
+      if(Array.isArray(part)&&part.length){rows=part;break;}
+    }catch(error){lastError=error;}
+  }
+  if(!rows.length)throw lastError||new Error('Источник КХЛ не вернул матчи');
+  const unique=new Map(rows.map(g=>[g.id||g.event_id||g.khl_id||g.match_id||g.event?.id,g]));
   rows=[...unique.values()];
-  if(!rows.length)throw new Error('Пустой ответ КХЛ');
   return rows.map(g=>{
-    const score=parseScorePair(g.score||g.result||g.score_text),hs=parseNumericScore(g.team_a_score??g.score_a??g.team_a_goals)??score[0],as=parseNumericScore(g.team_b_score??g.score_b??g.team_b_goals)??score[1],finished=String(g.game_state_key||g.status||'').toLowerCase()==='finished'||(hs!==null&&as!==null&&!!(g.end_at||g.end_time||g.finished_at));
-    const date=g.event_start_at||g.start_at||g.start_at_day;
-    return {sport:'hockey',league:'КХЛ',leagueCode:'KHL',source:'КХЛ',home:g.team_a_name||g.team_a?.name||'Хозяева',
-      away:g.team_b_name||g.team_b?.name||'Гости',homeLogo:g.team_a_image||g.team_a?.image||'',awayLogo:g.team_b_image||g.team_b?.image||'',
-      date:date?(Number(date)>1e12?new Date(Number(date)).toISOString():new Date(Number(date)*1000).toISOString()):null,
-      homeScore:hs,awayScore:as,
-      finished,live:g.game_state_key==='live',detail:g.stage_name||'Регулярный чемпионат'};
+    const score=parseScorePair(g.score||g.result||g.score_text),
+      hs=parseNumericScore(g.team_a_score??g.score_a??g.team_a_goals)??score[0],
+      as=parseNumericScore(g.team_b_score??g.score_b??g.team_b_goals)??score[1];
+    const status=String(g.game_state_key||g.status||g.state||'').toLowerCase();
+    const finished=['finished','final','ended','completed'].includes(status)||
+      (hs!==null&&as!==null&&!!(g.end_at||g.end_time||g.finished_at));
+    const date=g.event_start_at||g.start_at||g.start_at_day||g.date;
+    const timestamp=typeof date==='number'||/^\d+$/.test(String(date||''))?Number(date):NaN;
+    return {sport:'hockey',league:'КХЛ',leagueCode:'KHL',source:'КХЛ',
+      home:g.team_a_name||g.team_a?.name||g.home_team?.name||'Хозяева',
+      away:g.team_b_name||g.team_b?.name||g.away_team?.name||'Гости',
+      homeLogo:g.team_a_image||g.team_a?.image||g.home_team?.image||'',
+      awayLogo:g.team_b_image||g.team_b?.image||g.away_team?.image||'',
+      date:date?(Number.isFinite(timestamp)?new Date(timestamp>1e12?timestamp:timestamp*1000).toISOString():new Date(date).toISOString()):null,
+      homeScore:hs,awayScore:as,finished,live:['live','in_progress','started'].includes(status),
+      detail:g.stage_name||g.stage?.name||'КХЛ'};
   });
 }
 async function loadBasketball(){

@@ -275,6 +275,39 @@ footer{padding:25px 0 8px;letter-spacing:.5px}
  .stat strong{font-size:19px}
 }
 
+
+
+/* PRO MATCH — prominent forecast cards */
+.prediction-featured{position:relative;overflow:hidden;margin-top:14px;padding:15px 16px 14px;border:1px solid #28618c;border-radius:16px;background:radial-gradient(ellipse at 92% 0%,#124c72aa,transparent 48%),linear-gradient(135deg,#102b47,#0a1728 72%);box-shadow:inset 0 1px 0 #ffffff0d,0 10px 26px #0003}
+.prediction-featured:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(180deg,#52e5f1,#2589ed)}
+.pf-head{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#a8c4df;font-size:10px;font-weight:800;letter-spacing:1.15px;text-transform:uppercase}
+.pf-pill{border:1px solid #276b8d;border-radius:30px;padding:4px 8px;color:#78e5f0;background:#0b2940;font-size:9px;letter-spacing:.5px;white-space:nowrap}
+.pf-main{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 10px}
+.pf-choice{min-width:0}.pf-choice small{display:block;color:#9bb2cb;font-size:10px;margin-bottom:3px}.pf-choice strong{display:block;color:#f4f9ff;font-size:clamp(17px,2vw,22px);line-height:1.2;overflow-wrap:anywhere}
+.pf-prob{flex:none;text-align:right}.pf-prob strong{display:block;color:#5ce2f1;font-size:clamp(27px,4vw,36px);line-height:1;font-weight:900;letter-spacing:-1px}.pf-prob small{display:block;color:#9bb2cb;font-size:9px;margin-top:5px}
+.pf-track{height:7px;overflow:hidden;border-radius:99px;background:#1a3048}.pf-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#238de8,#55e2ed);box-shadow:0 0 14px #2caee877}
+.pf-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:12px}
+.pf-option{min-width:0;padding:8px 9px;border:1px solid #203e5c;border-radius:10px;background:#0a1a2b}
+.pf-option.active{border-color:#328fbd;background:#10304a;box-shadow:inset 0 0 0 1px #2ca9d522}
+.pf-option span{display:block;color:#91a9c2;font-size:9px;font-weight:700;letter-spacing:.35px}
+.pf-option b{display:block;margin-top:3px;color:#eaf6ff;font-size:14px;font-variant-numeric:tabular-nums}
+.pf-note{margin-top:10px;color:#91a9c2;font-size:10px;line-height:1.45}
+.prediction{border-color:#244967;background:linear-gradient(145deg,#0b1c30,#081321);border-radius:15px;padding:14px}
+.prediction h4{font-size:12px;letter-spacing:.7px;text-transform:uppercase}
+.predgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.predcell{border:1px solid #1d3853;background:linear-gradient(145deg,#10243a,#0b192a);padding:10px;border-radius:11px}
+.predcell strong{font-size:13px;overflow-wrap:anywhere}
+.matchDetails{margin-top:10px;border-color:#24415f;background:#091727}
+.matchDetails summary{padding:3px 1px;font-size:12px}
+@media(max-width:760px){
+ .prediction-featured{padding:13px;border-radius:13px;margin-top:11px}
+ .pf-main{gap:8px;margin:10px 0}.pf-choice strong{font-size:17px}.pf-prob strong{font-size:29px}
+ .pf-options{gap:5px}.pf-option{padding:7px 6px}.pf-option b{font-size:12px}.pf-option span{font-size:8px}
+ .predgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .predcell{padding:9px}.predcell strong{font-size:12px}
+}
+@media(max-width:360px){.pf-head{font-size:9px}.pf-choice strong{font-size:15px}.pf-prob strong{font-size:26px}.pf-options{grid-template-columns:1fr 1fr}.pf-option:last-child:nth-child(odd){grid-column:1/-1}}
+
 </style>
 </head>
 <body>
@@ -482,6 +515,30 @@ function teamForm(teamName, leagueCode, sport){
   return {n:games.length,gf:gf/games.length,ga:ga/games.length};
 }
 function poisson(lam,k){let p=Math.exp(-lam);for(let i=1;i<=k;i++)p*=lam/i;return p;}
+function featuredPrediction(m,pred){
+ if(!pred)return '';
+ const pct=x=>Math.round(Math.max(0,Math.min(1,x))*100)+'%';
+ const ice=m.sport==='hockey',basket=m.sport==='basketball';
+ let label='',opts=[];
+ if(basket){
+   const home=pred.homeProb??(pred.pick==='П1'?pred.prob:1-pred.prob),away=pred.awayProb??(1-home);
+   label=pred.pick==='П1'?'Победа · '+teamText(m.home):'Победа · '+teamText(m.away);
+   opts=[{name:'ПОБЕДА 1',value:home},{name:'ПОБЕДА 2',value:away}];
+ }else{
+   const vals=[pred.p1??(pred.pick==='П1'?pred.prob:0),pred.px??(pred.pick==='Х'?pred.prob:0),pred.p2??(pred.pick==='П2'?pred.prob:0)];
+   const names=ice?['П1 · '+teamText(m.home),'Х · Ничья','П2 · '+teamText(m.away)]:['П1 · '+teamText(m.home),'Х · Ничья','П2 · '+teamText(m.away)];
+   label=pred.pick==='П1'?'Победа · '+teamText(m.home):pred.pick==='П2'?'Победа · '+teamText(m.away):'Ничья';
+   opts=names.map((name,i)=>({name:name,value:vals[i]}));
+ }
+ const confidence=pred.prob;
+ return `<section class="prediction-featured" aria-label="Главный прогноз модели">
+   <div class="pf-head"><span>Главный прогноз · ${ice?'Хоккей':basket?'Баскетбол':'Футбол'}</span><span class="pf-pill">Расчёт модели</span></div>
+   <div class="pf-main"><div class="pf-choice"><small>Наиболее вероятный исход</small><strong>${esc(label)}</strong></div><div class="pf-prob"><strong>${pct(confidence)}</strong><small>оценка вероятности</small></div></div>
+   <div class="pf-track"><i style="width:${Math.round(Math.max(0,Math.min(1,confidence))*100)}%"></i></div>
+   <div class="pf-options">${opts.map(o=>`<div class="pf-option ${Math.abs(o.value-confidence)<.000001?'active':''}"><span>${esc(o.name)}</span><b>${pct(o.value)}</b></div>`).join('')}</div>
+   <div class="pf-note">Оценка рассчитана по доступной статистике формы команд. Это не гарантия результата и не подтверждённая доходность.</div>
+ </section>`;
+}
 function makePrediction(m){
   if(m.finished)return '';
   const h=teamForm(m.home,m.leagueCode,m.sport),a=teamForm(m.away,m.leagueCode,m.sport);
@@ -678,8 +735,8 @@ function render(){
   $('matches').innerHTML = list.sort((a,b)=>(new Date(a.date||0))-(new Date(b.date||0))).map(m=>{
     const score=(m.homeScore!==null&&m.awayScore!==null)?`<div class="score">${esc(m.homeScore)} : ${esc(m.awayScore)}</div>`:'<div class="vs">VS</div>';
     const pred=getPrediction(m);
-    const compact=pred?`<div class="compactPick"><span>Прогноз модели: <strong>${esc(pred.pick)}</strong></span><span>${Math.round(pred.prob*100)}%</span></div>`:'';
-    const details=`<details class="matchDetails"><summary>${m.live?'LIVE · Статистический анализ и рынки':'Подробный анализ и все рынки'}</summary>${m.live?'<div class="historyResult">Оценка рассчитана по форме команд до матча. Это не потоковая статистика атак и не букмекерские котировки.</div>':''}${makePrediction(m)}${pred?`<div class="historyResult">Метод: ${esc(pred.method)} · Расчётная вероятность: ${Math.round(pred.prob*100)}%</div>`:''}</details>`;
+    const compact=featuredPrediction(m,pred);
+    const details=`<details class="matchDetails"><summary>${m.live?'LIVE · Статистический анализ и рынки':'Все рынки и подробный разбор'}</summary>${m.live?'<div class="historyResult">Оценка рассчитана по форме команд до матча. Это не потоковая статистика атак и не букмекерские котировки.</div>':''}${makePrediction(m)}${pred?`<div class="historyResult">Метод: ${esc(pred.method)} · Расчётная вероятность: ${Math.round(pred.prob*100)}%</div>`:''}</details>`;
     return `<article class="card"><div class="matchtop"><span>${esc(m.league)} · ${esc(m.source)}</span><span class="tag ${m.live?'':'wait'}">${statusText(m)}</span></div><div class="teams"><div class="team">${crest(m.home,m.homeLogo)}${teamText(m.home)}<br>${favoriteButton(m.home)}</div>${score}<div class="team">${crest(m.away,m.awayLogo)}${teamText(m.away)}<br>${favoriteButton(m.away)}</div></div><div class="meta">${fmt(m.date)}${m.detail?' · '+esc(m.detail):''}</div>${compact}${details}</article>`;
   }).join('');
 }

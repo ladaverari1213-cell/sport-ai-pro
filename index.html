@@ -17,6 +17,7 @@ h1{font-size:19px;letter-spacing:1px;margin:0}.sub{color:var(--muted);font-size:
 select,button,input[type="date"]{background:#102138;color:var(--text);border:1px solid #29415e;border-radius:10px;padding:10px 13px;font:inherit}
 button{cursor:pointer}button:hover{border-color:var(--blue)}button:disabled{opacity:.55;cursor:wait}
 .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.card{padding:18px}.matchtop{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:12px;margin-bottom:16px}.teams{display:flex;align-items:center;justify-content:space-between;gap:10px}.team{flex:1;text-align:center;font-weight:700}.crest{width:54px;height:54px;border-radius:14px;margin:0 auto 8px;display:grid;place-items:center;background:#142b45;border:1px solid #31516f;font-size:19px;overflow:hidden}.crest img{width:100%;height:100%;padding:4px;object-fit:contain;display:block}.crest.has-logo{background:#f5f7fb;border-color:#d6e0ec}.crest .initials{display:block}.crest.has-logo .initials{display:none}.vs{color:var(--muted);font-size:12px}.score{font-size:22px;font-weight:800;color:var(--cyan);white-space:nowrap}.meta{color:var(--muted);font-size:12px;margin-top:12px}.prediction{margin-top:15px;padding:13px;border:1px solid #24415f;border-radius:12px;background:#0a1727}.prediction h4{margin:0 0 9px;color:#75c5ff;font-size:13px}.predgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.predcell{background:#102138;border-radius:9px;padding:9px}.predcell b{display:block;font-size:11px;color:var(--muted);margin-bottom:4px}.predcell strong{font-size:14px}.prednote{font-size:11px;color:var(--muted);margin-top:9px}.tag{font-size:11px;border-radius:30px;padding:5px 9px;background:#12352d;color:#8cf0c5;white-space:nowrap}.tag.wait{background:#332a14;color:#ffdc8a}.tag.err{background:#3a1c24;color:#ffaaaa}
+.forecast-update{display:inline-flex;align-items:center;margin-left:7px;padding:4px 8px;border-radius:20px;background:#12364a;color:#83e5ff;font-size:11px;font-weight:700;white-space:nowrap}
 .explain{color:var(--muted);font-size:12px;margin:12px 0 0}.section{display:grid;grid-template-columns:1.3fr .7fr;gap:14px;margin-top:18px}.panel{padding:18px}.panel h3{margin:0 0 12px}.source-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;width:100%;min-width:0}.source{display:flex;justify-content:space-between;align-items:center;gap:10px;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px 11px;font-size:12px;background:#0b192a}.source span:first-child{min-width:0;overflow-wrap:anywhere}.source span:last-child{color:var(--muted);text-align:right;white-space:normal;flex:none}.source:last-child{border:1px solid var(--line)}.panel{min-width:0}.sync-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.sync-tools button{font-size:12px;padding:8px 10px}.sync-note{font-size:11px;color:var(--muted);margin:8px 0 0}.source-state{font-weight:700}
 .notice{border:1px solid #59451d;background:#211b0d;color:#e8d39b;border-radius:12px;padding:12px 14px;font-size:12px;margin-top:20px}
 footer{padding:25px 0;color:#6f849d;font-size:12px;text-align:center}a{color:#69bdff}
@@ -379,7 +380,25 @@ const $ = id => document.getElementById(id);
 const FAVORITES_KEY='sport_ai_pro_favorite_teams_v1';
 const state = { matches: [], available: {football:false,hockey:false,basketball:false}, footballPartial:false, view:'upcoming', dateRange:'all', favoritesOnly:false, favorites:loadFavorites() };
 const HISTORY_KEY='sport_ai_pro_prediction_history_v1';
+const FORECAST_UPDATES_KEY='sport_ai_pro_forecast_updates_v1';
 let predictionHistory=loadHistory(); let historyOnlyCorrect=false;
+let forecastUpdates=loadForecastUpdates();
+let refreshInProgress=false;
+function loadForecastUpdates(){try{return JSON.parse(localStorage.getItem(FORECAST_UPDATES_KEY)||'{}')}catch{return {}}}
+function saveForecastUpdates(){try{localStorage.setItem(FORECAST_UPDATES_KEY,JSON.stringify(forecastUpdates))}catch(e){console.warn('Не удалось сохранить обновления прогнозов',e)}}
+function matchForecastId(m){return [m.leagueCode,m.home,m.away,m.date].join('|')}
+function predictionSignature(p){return p?`${p.pick}|${Math.round(p.prob*1000)/10}`:''}
+function recordForecastChanges(previous){
+ const now=new Date().toISOString();
+ for(const m of state.matches){if(m.finished||m.live||!m.date||new Date(m.date).getTime()<=Date.now())continue;
+  const id=matchForecastId(m),before=previous.get(id),after=getPrediction(m);if(!before||!after)continue;
+  const oldSig=predictionSignature(before),newSig=predictionSignature(after);
+  if(oldSig!==newSig){const delta=Math.round((after.prob-before.prob)*1000)/10;forecastUpdates[id]={updatedAt:now,oldPick:before.pick,newPick:after.pick,oldProb:before.prob,newProb:after.prob,delta};}
+ }
+ const keys=Object.keys(forecastUpdates);if(keys.length>500){keys.sort((a,b)=>new Date(forecastUpdates[a].updatedAt)-new Date(forecastUpdates[b].updatedAt));for(const key of keys.slice(0,keys.length-500))delete forecastUpdates[key];}
+ saveForecastUpdates();
+}
+function forecastUpdateLabel(m){const item=forecastUpdates[matchForecastId(m)];if(!item)return '';const time=new Date(item.updatedAt);if(!Number.isFinite(time.getTime()))return '';return `<span class="forecast-update" title="Пересчёт по обновившейся статистике. Было: ${esc(item.oldPick)} ${Math.round(item.oldProb*100)}%. Стало: ${esc(item.newPick)} ${Math.round(item.newProb*100)}%.">↻ Обновлён: ${esc(item.oldPick)} ${Math.round(item.oldProb*100)}% → ${esc(item.newPick)} ${Math.round(item.newProb*100)}% · ${time.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</span>`;}
 function loadHistory(){try{return JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]')}catch{return []}}
 function saveHistory(){try{localStorage.setItem(HISTORY_KEY,JSON.stringify(predictionHistory))}catch(e){console.warn('Не удалось сохранить историю',e)}}
 function exportPredictionHistory(){
@@ -737,7 +756,7 @@ function render(){
     const pred=getPrediction(m);
     const compact=featuredPrediction(m,pred);
     const details=`<details class="matchDetails"><summary>${m.live?'LIVE · Статистический анализ и рынки':'Все рынки и подробный разбор'}</summary>${m.live?'<div class="historyResult">Оценка рассчитана по форме команд до матча. Это не потоковая статистика атак и не букмекерские котировки.</div>':''}${makePrediction(m)}${pred?`<div class="historyResult">Метод: ${esc(pred.method)} · Расчётная вероятность: ${Math.round(pred.prob*100)}%</div>`:''}</details>`;
-    return `<article class="card"><div class="matchtop"><span>${esc(m.league)} · ${esc(m.source)}</span><span class="tag ${m.live?'':'wait'}">${statusText(m)}</span></div><div class="teams"><div class="team">${crest(m.home,m.homeLogo)}${teamText(m.home)}<br>${favoriteButton(m.home)}</div>${score}<div class="team">${crest(m.away,m.awayLogo)}${teamText(m.away)}<br>${favoriteButton(m.away)}</div></div><div class="meta">${fmt(m.date)}${m.detail?' · '+esc(m.detail):''}</div>${compact}${details}</article>`;
+    return `<article class="card"><div class="matchtop"><span>${esc(m.league)} · ${esc(m.source)}</span><span class="tag ${m.live?'':'wait'}">${statusText(m)}</span></div><div class="teams"><div class="team">${crest(m.home,m.homeLogo)}${teamText(m.home)}<br>${favoriteButton(m.home)}</div>${score}<div class="team">${crest(m.away,m.awayLogo)}${teamText(m.away)}<br>${favoriteButton(m.away)}</div></div><div class="meta">${fmt(m.date)}${m.detail?' · '+esc(m.detail):''}${forecastUpdateLabel(m)}</div>${compact}${details}</article>`;
   }).join('');
 }
 function setSource(s, ok, detail=''){
@@ -859,6 +878,9 @@ async function loadBasketball(){
   });
 }
 async function refresh(){
+  if(refreshInProgress)return;refreshInProgress=true;
+  const previous=new Map();
+  for(const oldMatch of state.matches){if(oldMatch.finished||oldMatch.live||!oldMatch.date||new Date(oldMatch.date).getTime()<=Date.now())continue;const oldPrediction=getPrediction(oldMatch);if(oldPrediction)previous.set(matchForecastId(oldMatch),oldPrediction);}
   const btn=$('refresh');if(btn){btn.disabled=true;btn.textContent='Загрузка…';}
   const status=$('systemStatus');if(status)status.textContent='● Проверяем источники';
   state.matches=[];
@@ -871,11 +893,12 @@ async function refresh(){
       const rows=await fn();state.matches.push(...rows);setSource(sport,true);
     }catch(e){setSource(sport,false,e.name==='AbortError'?'тайм-аут':e.message.slice(0,32));}
   }));
+  recordForecastChanges(previous);
   snapshotPredictions();settleHistory();updateProStats();
   $('sourceCount').textContent=Object.values(state.available).filter(Boolean).length+'/3';
   const updated=$('updatedAt');if(updated)updated.textContent=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
   if(status){status.textContent=state.matches.length?'● Данные обновлены':'● Источники временно недоступны';status.style.color=state.matches.length?'var(--green)':'var(--yellow)';}
-  if(['ai','form'].includes(state.view))renderSpecial(state.view);else if(state.view==='history')renderHistory();else if(state.view==='analysis')renderAnalysis();else render();if(btn){btn.disabled=false;btn.textContent='Обновить данные';}
+  if(['ai','form'].includes(state.view))renderSpecial(state.view);else if(state.view==='history')renderHistory();else if(state.view==='analysis')renderAnalysis();else render();if(btn){btn.disabled=false;btn.textContent='Обновить данные';}refreshInProgress=false;
 }
 const leagueOptions = {
   all: [
@@ -917,6 +940,8 @@ if($('exportHistory'))$('exportHistory').addEventListener('click',exportPredicti
 if($('importHistoryBtn'))$('importHistoryBtn').addEventListener('click',()=>$('importHistoryFile').click());
 if($('importHistoryFile'))$('importHistoryFile').addEventListener('change',e=>{const f=e.target.files?.[0];if(f)importPredictionHistory(f);e.target.value='';});
 refresh();
+// Автопроверка данных каждые 5 минут, пока сайт открыт.
+setInterval(()=>{if(!document.hidden)refresh();},5*60*1000);
 </script>
 </body>
 </html>

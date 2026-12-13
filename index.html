@@ -312,8 +312,37 @@ footer{padding:25px 0 8px;letter-spacing:.5px}
 </style>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="512x512" href="favicon-512.png">
+
+<style id="sport-ai-pro-splash-style">
+#sportSplash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,#102b52 0%,#071426 48%,#030812 100%);opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease}
+#sportSplash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+#sportSplash .splash-inner{display:flex;flex-direction:column;align-items:center;gap:17px;padding:24px;text-align:center}
+#sportSplash img{width:clamp(104px,22vw,158px);height:clamp(104px,22vw,158px);object-fit:cover;border-radius:26px;box-shadow:0 0 34px #168cff55,0 0 85px #168cff22;animation:sportSplashPulse 1.35s ease-in-out infinite}
+#sportSplash .splash-name{font:800 clamp(22px,5vw,30px)/1.1 system-ui,sans-serif;letter-spacing:.13em;color:#f4f8ff}
+#sportSplash .splash-name span{color:#42c7ff}
+#sportSplash .splash-caption{font:600 10px/1.2 system-ui,sans-serif;letter-spacing:.28em;color:#8eb8df}
+#sportSplash .splash-loader{width:112px;height:3px;overflow:hidden;border-radius:9px;background:#1a3555;margin-top:8px}
+#sportSplash .splash-loader:after{content:"";display:block;width:42%;height:100%;border-radius:9px;background:#38bfff;animation:sportSplashLoad 1.15s ease-in-out infinite}
+@keyframes sportSplashPulse{50%{transform:scale(1.045);filter:brightness(1.15)}}
+@keyframes sportSplashLoad{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
+@media(prefers-reduced-motion:reduce){#sportSplash img,#sportSplash .splash-loader:after{animation:none}}
+</style>
+
 </head>
 <body>
+
+<div id="sportSplash" role="status" aria-label="Загрузка SPORT AI PRO">
+  <div class="splash-inner">
+    <img src="favicon-512.png" alt="SPORT AI PRO">
+    <div class="splash-name">SPORT <span>AI PRO</span></div>
+    <div class="splash-caption">ИНТЕЛЛЕКТУАЛЬНАЯ СПОРТИВНАЯ АНАЛИТИКА</div>
+    <div class="splash-loader" aria-hidden="true"></div>
+  </div>
+</div>
+<script id="sport-ai-pro-splash-script">
+(()=>{const splash=document.getElementById('sportSplash');if(!splash)return;const hide=()=>splash.classList.add('is-hidden');window.addEventListener('load',()=>setTimeout(hide,650),{once:true});setTimeout(hide,2600);})();
+</script>
+
 <div class="wrap">
 <header class="top">
   <div class="brand"><div class="logo">AI</div><div><h1>SPORT AI PRO</h1><div class="sub">УМНАЯ СПОРТИВНАЯ АНАЛИТИКА</div></div></div>

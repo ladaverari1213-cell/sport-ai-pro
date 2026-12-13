@@ -186,6 +186,95 @@ select option,select optgroup{background:#0b1b30!important;color:#f5faff!importa
 .toolbar .filters{align-items:center}
 @media(max-width:620px){.sport-tabs{gap:7px}.sport-tab{min-height:76px;padding:10px 5px;gap:5px;font-size:12px;letter-spacing:.3px;border-radius:13px!important}.sport-tab span{font-size:21px}.sport-tab small{font-size:9px;margin-top:-3px}.toolbar .filters{width:100%}.toolbar .filters select{min-width:0;flex:1}}
 
+
+
+/* DARK ELITE — polished desktop + dedicated mobile layout */
+:root{
+ --bg:#050a13;--panel:#0b1728;--panel2:#10233a;--line:#203b59;
+ --text:#f3f7fc;--muted:#91a5bd;--blue:#36a3ff;--cyan:#45d9e8;
+ --green:#42d6a0;--yellow:#ffd071;--red:#ff788b;
+}
+html{scroll-behavior:smooth}
+body{color:var(--text);background:radial-gradient(ellipse at 50% -18%,#16385b 0,transparent 48%),linear-gradient(180deg,#050a13 0%,#07111f 55%,#050a13 100%)}
+.wrap{max-width:1440px;padding:26px 34px 40px}
+.top{min-height:78px;border:1px solid #24415f;border-radius:18px;padding:13px 20px;background:rgba(8,20,36,.88);box-shadow:0 12px 34px #0005;backdrop-filter:blur(16px)}
+.logo{border-radius:14px;background:linear-gradient(145deg,#45c5ff,#176bd5 65%,#42dce6);box-shadow:0 0 0 5px #269ce51c,0 0 30px #168cdd55}
+.brand h1{font-size:19px;letter-spacing:2px}.sub{letter-spacing:.7px}
+.hero{min-height:300px;margin-top:22px;border-radius:22px;border-color:#285078;box-shadow:0 22px 58px #0006}
+.hero h2{max-width:700px;font-size:clamp(42px,5.3vw,68px);letter-spacing:-2px}
+.stats{grid-template-columns:repeat(2,minmax(0,1fr));max-width:620px}
+.stat{border-radius:15px;background:linear-gradient(145deg,#10243b,#0a1626);border-color:#24415f}
+nav[aria-label="Разделы сайта"]{display:flex;gap:8px;align-items:center;padding:8px;border:1px solid #1e3854;border-radius:15px;background:#081525;overflow-x:auto;scrollbar-width:thin}
+nav[aria-label="Разделы сайта"] .viewTab{flex:0 0 auto;border-radius:10px!important;padding:11px 15px;white-space:nowrap}
+.sport-tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:17px 0 25px}
+.sport-tab{min-height:76px;border-radius:14px!important;background:linear-gradient(145deg,#10243b,#0a1728)!important}
+.toolbar{padding-bottom:12px;border-bottom:1px solid #1b334d}
+.toolbar h3{font-size:23px}
+.search-wrap{max-width:560px}
+.quickbar{gap:8px}.quickbar button{border:1px solid #294969;border-radius:10px;padding:9px 13px}
+#refresh{background:linear-gradient(110deg,#087fdc,#14518e);border-color:#42baff;font-weight:750}
+#systemStatus{padding:7px 10px;border:1px solid #203b59;border-radius:9px;background:#0a192a}
+.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{border-radius:17px;background:linear-gradient(145deg,#102039,#091525);border-color:#1e3b5a}
+.panel{border-radius:17px;background:linear-gradient(145deg,#0e1e32,#091525);border-color:#1e3b5a}
+.source{background:#0b1a2c;border-color:#203b59;border-radius:10px}
+.tag{font-weight:750;letter-spacing:.2px}
+footer{padding:25px 0 8px;letter-spacing:.5px}
+@media(max-width:900px){.wrap{padding:20px 20px 34px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.sport-tab{font-size:14px}}
+@media(max-width:760px){
+ .wrap{padding:12px 12px 28px}
+ .top{min-height:66px;padding:10px 13px;border-radius:14px;margin-bottom:12px}
+ .logo{width:43px;height:43px;border-radius:12px}
+ .brand{gap:10px}.brand h1{font-size:16px;letter-spacing:1.4px}.brand .sub{font-size:9px;letter-spacing:1px}
+ .hero{margin-top:12px;min-height:260px;padding:25px 19px 24px;border-radius:17px}
+ .hero h2{font-size:clamp(35px,10vw,49px);letter-spacing:-1.3px;line-height:1.02}
+ .hero p{font-size:12px;line-height:1.5;max-width:95%}
+ .eyebrow{font-size:9px;letter-spacing:1.5px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 16px;max-width:none}
+ .stat{padding:12px;border-radius:12px}.stat small{font-size:9px}.stat strong{font-size:21px;margin-top:3px}.stat .note{font-size:9px}
+ nav[aria-label="Разделы сайта"]{position:relative;display:flex;flex-wrap:nowrap;gap:7px;margin:12px 0 10px!important;padding:7px;border-radius:12px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+ nav[aria-label="Разделы сайта"] .viewTab{flex:0 0 auto;scroll-snap-align:start;padding:9px 11px;font-size:11px;border-radius:9px!important}
+ .sport-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 18px}
+ .sport-tab{min-height:69px;padding:9px 7px;gap:5px;font-size:12px;border-radius:12px!important}
+ .sport-tab span{font-size:22px}.sport-tab small{font-size:9px}
+ .toolbar{margin:17px 0 12px;padding-bottom:10px;gap:9px}
+ .toolbar h3{font-size:18px;width:100%}
+ .toolbar .filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:100%}
+ .toolbar .filters select,.toolbar .filters button{min-width:0;width:100%;font-size:11px;padding:9px 8px}
+ .dateFilter{grid-column:1/-1;justify-content:space-between!important}
+ .dateFilter input{flex:1;min-width:0}
+ .search-row{display:flex;flex-direction:column;align-items:stretch!important;gap:8px}
+ .search-wrap{width:100%;min-width:0;height:45px}
+ #favoritesOnly{width:100%;padding:10px;font-size:12px}
+ .quickbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 12px}
+ .quickbar button{min-width:0;padding:8px 4px;font-size:10px}
+ #refresh{width:100%;padding:11px}
+ #systemStatus,#updatedAt{font-size:10px}
+ .cards,.section{grid-template-columns:1fr;gap:10px}
+ .card{padding:13px;border-radius:14px}
+ .matchtop{font-size:10px;margin-bottom:12px}
+ .teams{gap:6px}.team{font-size:12px;overflow-wrap:anywhere}
+ .crest{width:46px;height:46px;border-radius:12px;margin-bottom:6px}
+ .score{font-size:20px}.vs{font-size:10px}
+ .meta{font-size:10px;margin-top:9px}
+ .compactPick{font-size:11px;padding:9px;margin-top:9px}
+ .panel{padding:14px;border-radius:14px}
+ .panel h3{font-size:14px}
+ .source-list{grid-template-columns:1fr;gap:7px}
+ .source{font-size:11px;padding:9px}
+ .sync-tools button{flex:1}
+ .notice{font-size:11px}
+ footer{font-size:10px;margin-top:20px}
+}
+@media(max-width:380px){
+ .wrap{padding-left:9px;padding-right:9px}
+ .viewTab{font-size:10px!important;padding:8px 9px!important}
+ .hero{min-height:245px}
+ .hero h2{font-size:34px}
+ .sport-tab{font-size:11px}
+ .stat strong{font-size:19px}
+}
+
 </style>
 </head>
 <body>
